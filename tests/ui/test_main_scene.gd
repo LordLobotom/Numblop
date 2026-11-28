@@ -1343,6 +1343,7 @@ func test_theme_previews_are_temporary_and_equipped_themes_apply_game_wide() -> 
     var scene_tree := Engine.get_main_loop() as SceneTree
     scene_tree.root.add_child(scene)
     var shop: CosmeticsScreen = scene.get_node("CosmeticsScreen")
+    var home: HomeScreen = scene.get_node("HomeScreen")
     var player: AudioStreamPlayer = scene.get_node("%MusicPlayer")
     var home_background: TextureRect = scene.get_node("HomeScreen/Background")
     var practice_background: TextureRect = scene.get_node("PracticeScreen/Background")
@@ -1354,6 +1355,11 @@ func test_theme_previews_are_temporary_and_equipped_themes_apply_game_wide() -> 
     shop.set_presentation_state(state)
     shop.show()
     equal(home_background.texture.resource_path.get_file(), "background_space.webp", "Home theme")
+    equal(
+        home.background_particles.background_id,
+        "background_space",
+        "Home particles follow the equipped background"
+    )
     equal(practice_background.texture, home_background.texture, "Practice uses the same theme")
     shop.preview_item(CosmeticCatalog.CATEGORY_BACKGROUND, "background_forest")
     equal(shop.background.texture.resource_path.get_file(), "background_forest.webp", "Live art")

@@ -15,6 +15,7 @@ signal settings_requested
 @onready var play_button: PlayButton = %PlayButton
 @onready var play_label: Label = %PlayLabel
 @onready var blob: BlobCharacter = %BlobCharacter
+@onready var background_particles: BackgroundParticles = %BackgroundParticles
 @onready var name_button: Button = %NameButton
 @onready var name_dialog: Control = %NameDialog
 @onready var name_scrim: ColorRect = %NameScrim

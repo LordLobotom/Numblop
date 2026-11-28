@@ -452,6 +452,7 @@ func _apply_theme_choices(state: Dictionary) -> void:
     if not item.is_empty():
         var texture := load(String(item["texture_path"])) as Texture2D
         if texture != null:
+            home_screen.background_particles.set_background(background_id)
             for screen in get_children():
                 # The shop manages its own backdrop while previewing unowned art.
                 if screen == cosmetics_screen:

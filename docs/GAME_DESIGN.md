@@ -129,6 +129,12 @@ through the Music volume control and tap again to end the preview. Playback retu
 Background and music choices are independent. Both apply throughout the game and work offline.
 Purchases and selections persist in the profile.
 
+Home and the full-screen Backgrounds preview show up to three slow ambient particles themed to
+the selected artwork. Tapping exposed scenery releases a small burst. Holding still releases a
+series of pairs after 350 ms, with up to ten particles per hold and seven touch particles visible
+at once. Moving or releasing ends the hold. The shop dock shows a still portrait, and touch events
+on Numblop and the foreground controls follow their own gestures.
+
 ### Settings
 
 Settings provides the language flag choices, separate background-music and sound-effect volume

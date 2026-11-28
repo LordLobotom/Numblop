@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HomeScreen.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/unlockable/background_classic.webp" id="2_background"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://ui/crests/crest_flame.png" id="13_flame"]
 [ext_resource type="Script" path="res://scripts/ui/CenteredContentMargin.gd" id="14_centered_margin"]
 [ext_resource type="PackedScene" path="res://scenes/components/NavBar.tscn" id="15_navbar"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundParticles.gd" id="16_particles"]
 
 [sub_resource type="StyleBoxFlat" id="StatPanel"]
 bg_color = Color(1, 1, 1, 0.92)
@@ -81,6 +82,18 @@ texture = ExtResource("2_background")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="BackgroundParticles" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+clip_contents = true
+script = ExtResource("16_particles")
+
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -88,10 +101,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("14_centered_margin")
 
 [node name="Content" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="StatsBar" type="PanelContainer" parent="SafeArea/Content"]
@@ -187,6 +202,7 @@ vertical_alignment = 1
 
 [node name="NameCenter" type="CenterContainer" parent="SafeArea/Content"]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="NameButton" type="Button" parent="SafeArea/Content/NameCenter"]
 unique_name_in_owner = true
@@ -207,6 +223,7 @@ text = "HOME_PROFILE"
 [node name="BlobOffset" type="MarginContainer" parent="SafeArea/Content"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 theme_override_constants/margin_left = 9
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 9
@@ -215,6 +232,7 @@ theme_override_constants/margin_right = 9
 custom_minimum_size = Vector2(0, 240)
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 stretch_mode = 2
 
 [node name="BlobCharacter" parent="SafeArea/Content/BlobOffset/BlobCenter" instance=ExtResource("6_blob")]
@@ -237,6 +255,7 @@ max_lines_visible = 2
 
 [node name="PlayCenter" type="CenterContainer" parent="SafeArea/Content"]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="PlayButton" type="Button" parent="SafeArea/Content/PlayCenter"]
 unique_name_in_owner = true

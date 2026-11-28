@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/CosmeticsScreen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/components/BlobCharacter.tscn" id="14_blob"]
@@ -12,6 +12,7 @@
 [ext_resource type="StyleBox" path="res://ui/styles/header_panel.tres" id="16_header_style"]
 [ext_resource type="Script" path="res://scripts/ui/TouchScrollContainer.gd" id="17_touchscroll"]
 [ext_resource type="StyleBox" path="res://ui/styles/container_panel.tres" id="18_container_style"]
+[ext_resource type="Script" path="res://scripts/ui/BackgroundParticles.gd" id="19_particles"]
 
 [sub_resource type="StyleBoxFlat" id="BuyNormal"]
 bg_color = Color(0.31, 0.77, 0.12, 1)
@@ -127,6 +128,19 @@ texture = ExtResource("2_background")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="BackgroundParticles" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+clip_contents = true
+script = ExtResource("19_particles")
+
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -134,10 +148,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("13_centered_margin")
 
 [node name="Content" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Header" type="PanelContainer" parent="SafeArea/Content"]

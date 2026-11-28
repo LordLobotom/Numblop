@@ -92,6 +92,7 @@ const CATEGORY_TAB_KEYS := {
 @onready var backgrounds_grid: GridContainer = %BackgroundsGrid
 @onready var music_grid: GridContainer = %MusicGrid
 @onready var background: TextureRect = $Background
+@onready var background_particles: BackgroundParticles = %BackgroundParticles
 @onready var preview_backdrop: TextureRect = %PreviewBackdrop
 @onready var preview_blob: BlobCharacter = %PreviewBlob
 @onready var item_name_label: Label = %ItemNameLabel
@@ -357,6 +358,8 @@ func _refresh_dock() -> void:
     var backdrop := CosmeticCatalog.item(CosmeticCatalog.CATEGORY_BACKGROUND, background_id)
     if not backdrop.is_empty():
         background.texture = load(String(backdrop["texture_path"])) as Texture2D
+    background_particles.set_background(background_id)
+    background_particles.visible = previewing_background
     preview_backdrop.texture = background.texture if previewing_background else null
     preview_backdrop.visible = previewing_background
     preview_blob.visible = not previewing_background
