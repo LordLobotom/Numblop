@@ -1,7 +1,7 @@
 class_name BackgroundParticles
 extends Control
 
-## A small, clipped scenery layer. Its GUI hit area sits behind the foreground controls.
+## A small, clipped scenery layer with an optional foreground canvas for touch particles.
 const AMBIENT_LIMIT := 3
 const TOUCH_LIMIT := 7
 const TAP_COUNT := 3
@@ -9,7 +9,6 @@ const TAP_COOLDOWN := 0.30
 const HOLD_START := 0.35
 const HOLD_INTERVAL := 0.20
 const HOLD_WAVE_COUNT := 2
-const HOLD_LIMIT := 10
 const DRAG_SLOP := 12.0
 const NO_POINTER := -2
 const MOUSE_POINTER := -1
@@ -56,6 +55,8 @@ class Particle:
     var is_touch: bool
 
 
+@export var touch_overlay: Control
+
 var background_id := CosmeticCatalog.DEFAULT_BACKGROUND_ID
 var _profile: Dictionary = PROFILES[CosmeticCatalog.DEFAULT_BACKGROUND_ID]
 var _rng := RandomNumberGenerator.new()
@@ -66,13 +67,15 @@ var _ambient_delay := 0.65
 var _tap_cooldown := 0.0
 var _pointer := NO_POINTER
 var _press_position := Vector2.ZERO
+var _pointer_position := Vector2.ZERO
+var _tap_eligible := false
 var _hold_elapsed := 0.0
 var _next_wave := HOLD_START
-var _hold_emitted := 0
-var _hold_started := false
 
 
 func _ready() -> void:
+    if touch_overlay != null:
+        touch_overlay.draw.connect(_draw_particles.bind(touch_overlay))
     visibility_changed.connect(_on_visibility_changed)
     _on_visibility_changed()
 
@@ -88,40 +91,56 @@ func set_background(id: String) -> void:
 
 func _notification(what: int) -> void:
     if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-        _pointer = NO_POINTER
+        cancel_hold()
 
 
 func _gui_input(event: InputEvent) -> void:
+    if handle_pointer_input(event, self):
+        accept_event()
+
+
+## Forward local pointer positions from another control without changing its input behavior.
+func handle_pointer_input(event: InputEvent, source: Control) -> bool:
+    var to_layer := get_global_transform().affine_inverse() * source.get_global_transform()
     if event is InputEventScreenTouch:
-        _handle_press(event.position, event.index, event.pressed, event.canceled)
+        _handle_press(to_layer * event.position, event.index, event.pressed, event.canceled, source)
     elif event is InputEventScreenDrag:
-        _handle_drag(event.position, event.index)
+        _handle_drag(to_layer * event.position, event.index)
     elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
         if event.device != InputEvent.DEVICE_ID_EMULATION:
-            _handle_press(event.position, MOUSE_POINTER, event.pressed, event.canceled)
+            _handle_press(
+                to_layer * event.position, MOUSE_POINTER, event.pressed, event.canceled, source
+            )
     elif event is InputEventMouseMotion:
-        _handle_drag(event.position, MOUSE_POINTER)
+        if event.device != InputEvent.DEVICE_ID_EMULATION:
+            _handle_drag(to_layer * event.position, MOUSE_POINTER)
     else:
-        return
-    accept_event()
+        return false
+    return true
 
 
-func _handle_press(position: Vector2, pointer: int, pressed: bool, canceled: bool) -> void:
+func cancel_hold() -> void:
+    _pointer = NO_POINTER
+
+
+func _handle_press(
+    position: Vector2, pointer: int, pressed: bool, canceled: bool, source: Control
+) -> void:
     if pressed:
         if _pointer != NO_POINTER or canceled or not _is_inside(position):
             return
         _pointer = pointer
         _press_position = position
+        _pointer_position = position
+        _tap_eligible = source == self
         _hold_elapsed = 0.0
         _next_wave = HOLD_START
-        _hold_emitted = 0
-        _hold_started = false
         return
     if _pointer != pointer:
         return
-    _pointer = NO_POINTER
+    cancel_hold()
     if (
-        not canceled and not _hold_started and _tap_cooldown <= 0.0
+        not canceled and _tap_eligible and _hold_elapsed < HOLD_START and _tap_cooldown <= 0.0
         and _press_position.distance_to(position) < DRAG_SLOP and _is_inside(position)
     ):
         _emit_touch(position, TAP_COUNT)
@@ -129,10 +148,11 @@ func _handle_press(position: Vector2, pointer: int, pressed: bool, canceled: boo
 
 
 func _handle_drag(position: Vector2, pointer: int) -> void:
-    if _pointer == pointer and (
-        _press_position.distance_to(position) >= DRAG_SLOP or not _is_inside(position)
-    ):
-        _pointer = NO_POINTER
+    if _pointer != pointer:
+        return
+    _pointer_position = position
+    if _press_position.distance_to(position) >= DRAG_SLOP or not _is_inside(position):
+        _tap_eligible = false
 
 
 func _is_inside(position: Vector2) -> bool:
@@ -156,16 +176,14 @@ func _process(delta: float) -> void:
         if _ambient_count < AMBIENT_LIMIT and size.x > 0.0 and size.y > 0.0:
             _emit_ambient()
     _tap_cooldown = maxf(0.0, _tap_cooldown - delta)
-    if _pointer != NO_POINTER and _hold_emitted < HOLD_LIMIT:
+    if _pointer != NO_POINTER:
         _hold_elapsed += delta
         if _hold_elapsed >= _next_wave:
-            _hold_started = true
             _next_wave = _hold_elapsed + HOLD_INTERVAL
-            _hold_emitted += _emit_touch(
-                _press_position, mini(HOLD_WAVE_COUNT, HOLD_LIMIT - _hold_emitted)
-            )
+            if _is_inside(_pointer_position):
+                _emit_touch(_pointer_position, HOLD_WAVE_COUNT)
     if had_particles or not _particles.is_empty():
-        queue_redraw()
+        _redraw_layers()
 
 
 func _emit_ambient() -> void:
@@ -179,7 +197,7 @@ func _emit_ambient() -> void:
     _ambient_count += 1
 
 
-func _emit_touch(position: Vector2, requested: int) -> int:
+func _emit_touch(position: Vector2, requested: int) -> void:
     var count := mini(requested, TOUCH_LIMIT - _touch_count)
     var drift: Vector2 = _profile["drift"]
     var angle := _rng.randf_range(0.0, TAU)
@@ -188,7 +206,6 @@ func _emit_touch(position: Vector2, requested: int) -> int:
         var particle := _make_particle(position + spread * 4.0, true)
         particle.velocity = drift * 1.6 + spread * _rng.randf_range(20.0, 43.0)
         _touch_count += 1
-    return count
 
 
 func _make_particle(origin: Vector2, is_touch: bool) -> Particle:
@@ -211,8 +228,15 @@ func _make_particle(origin: Vector2, is_touch: bool) -> Particle:
 
 
 func _draw() -> void:
+    _draw_particles(self)
+
+
+func _draw_particles(canvas: Control) -> void:
     var sway := float(_profile["sway"])
     for particle in _particles:
+        var layer := touch_overlay if particle.is_touch and touch_overlay != null else self
+        if layer != canvas:
+            continue
         var age := particle.age
         var waver := (sin(age * 2.4 + particle.phase) - sin(particle.phase)) * sway
         var position := particle.origin + particle.velocity * age + Vector2(waver, 0.0)
@@ -221,12 +245,18 @@ func _draw() -> void:
         var fade := minf(age / fade_in, (particle.lifetime - age) / fade_out)
         var alpha := clampf(fade, 0.0, 1.0) * (0.90 if particle.is_touch else 0.56)
         var dimensions := Vector2.ONE * particle.width
-        draw_set_transform(position, particle.spin * age)
-        draw_texture_rect(
+        canvas.draw_set_transform(position, particle.spin * age)
+        canvas.draw_texture_rect(
             particle.texture, Rect2(-dimensions / 2.0, dimensions),
             false, Color(1.0, 1.0, 1.0, alpha)
         )
-    draw_set_transform(Vector2.ZERO)
+    canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _redraw_layers() -> void:
+    queue_redraw()
+    if touch_overlay != null:
+        touch_overlay.queue_redraw()
 
 
 func _on_visibility_changed() -> void:
@@ -240,5 +270,5 @@ func _reset_effect() -> void:
     _touch_count = 0
     _ambient_delay = 0.65
     _tap_cooldown = 0.0
-    _pointer = NO_POINTER
-    queue_redraw()
+    cancel_hold()
+    _redraw_layers()

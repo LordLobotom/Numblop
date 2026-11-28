@@ -130,10 +130,10 @@ Background and music choices are independent. Both apply throughout the game and
 Purchases and selections persist in the profile.
 
 Home and the full-screen Backgrounds preview show up to three slow ambient particles themed to
-the selected artwork. Tapping exposed scenery releases a small burst. Holding still releases a
-series of pairs after 350 ms, with up to ten particles per hold and seven touch particles visible
-at once. Moving or releasing ends the hold. The shop dock shows a still portrait, and touch events
-on Numblop and the foreground controls follow their own gestures.
+the selected artwork. Tapping exposed scenery releases a small burst. Holding the mouse button or
+a finger on the scenery starts repeating bursts after 350 ms, and the bursts follow the pointer
+until release. Holding or dragging on Numblop also draws bursts in front of the avatar. Up to seven
+touch particles can be visible at once. The shop dock shows a still portrait.
 
 ### Settings
 

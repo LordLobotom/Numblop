@@ -40,6 +40,7 @@ func _ready() -> void:
     navigation.trophy_requested.connect(trophy_requested.emit)
     navigation.settings_requested.connect(settings_requested.emit)
     blob.petted.connect(_on_blob_petted)
+    blob.gui_input.connect(background_particles.handle_pointer_input.bind(blob))
     name_button.pressed.connect(show_name_dialog)
     name_save_button.pressed.connect(_save_nickname)
     name_cancel_button.pressed.connect(hide_name_dialog)
@@ -112,6 +113,7 @@ func present_nickname(nickname: String) -> void:
 
 
 func show_name_dialog() -> void:
+    background_particles.cancel_hold()
     name_input.text = AppState.nickname()
     name_dialog.visible = true
     name_input.grab_focus()

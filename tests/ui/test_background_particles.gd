@@ -3,7 +3,7 @@ extends NumblopTestCase
 const SCENERY_POINT := Vector2(10, 200)
 
 
-func test_background_taps_have_a_cooldown_and_holds_respect_both_caps() -> void:
+func test_background_taps_have_a_cooldown_and_holds_keep_emitting_within_the_cap() -> void:
     var viewport := _make_viewport()
     var layer := BackgroundParticles.new()
     viewport.add_child(layer)
@@ -21,22 +21,25 @@ func test_background_taps_have_a_cooldown_and_holds_respect_both_caps() -> void:
     # Start a hold while the tap cooldown is still active.
     _touch(viewport, SCENERY_POINT, true)
     layer._process(0.34)
-    equal(layer._hold_emitted, 0, "Touch can settle before the first wave")
+    equal(layer._touch_count, 3, "Touch can settle before the first wave")
     layer._process(0.02)
-    equal(layer._hold_emitted, 2, "The first hold wave is a pair")
+    equal(layer._touch_count, 5, "The first hold wave is a pair")
     var peak := layer._touch_count
-    for step in 30:
+    for step in 40:
         layer._process(0.1)
         peak = maxi(peak, layer._touch_count)
-    equal(layer._hold_emitted, 10, "A long hold emits ten particles in total")
+    check(layer._touch_count > 0, "A long hold keeps emitting")
     check(peak <= 7, "At most seven touch particles can be visible together")
     check(layer._ambient_count <= 3, "Ambient particles have a separate budget")
+    var count_at_release := layer._touch_count
     _touch(viewport, SCENERY_POINT, false)
-    equal(layer._touch_count, 0, "Releasing a completed hold adds no tap burst")
+    equal(layer._touch_count, count_at_release, "Releasing a hold adds no tap burst")
+    layer._process(1.0)
+    equal(layer._touch_count, 0, "All particles fade after release")
     viewport.free()
 
 
-func test_drag_cancel_and_hiding_cancel_a_background_gesture() -> void:
+func test_touch_hold_follows_the_finger_and_stops_after_cancel_or_hide() -> void:
     var viewport := _make_viewport()
     var layer := BackgroundParticles.new()
     viewport.add_child(layer)
@@ -45,20 +48,19 @@ func test_drag_cancel_and_hiding_cancel_a_background_gesture() -> void:
     await _settle()
 
     _touch(viewport, SCENERY_POINT, true)
-    var drag := InputEventScreenDrag.new()
-    drag.position = SCENERY_POINT + Vector2(25, 0)
-    viewport.push_input(drag, true)
-    layer._process(0.5)
-    _touch(viewport, drag.position, false)
-    equal(layer._touch_count, 0, "A drag never becomes a tap or hold")
-
-    _touch(viewport, SCENERY_POINT, true)
+    var drag_point := SCENERY_POINT + Vector2(25, 0)
+    _touch_drag(viewport, drag_point)
     layer._process(0.36)
-    equal(layer._hold_emitted, 2, "Holding starts a pair")
-    _touch(viewport, SCENERY_POINT, false)
+    equal(layer._touch_count, 2, "Moving before the hold starts still emits a pair")
+    check(_fresh_burst_at(layer, drag_point), "The first wave emits at the moving finger")
+    drag_point += Vector2(30, 25)
+    _touch_drag(viewport, drag_point)
     layer._process(0.25)
-    equal(layer._hold_emitted, 2, "Releasing mid-hold stops emission immediately")
-    equal(layer._touch_count, 2, "The particles already emitted can finish fading")
+    equal(layer._touch_count, 4, "Moving during the hold emits another pair")
+    check(_fresh_burst_at(layer, drag_point), "The next wave follows the finger")
+    _touch(viewport, drag_point, false, true)
+    layer._process(0.25)
+    equal(layer._touch_count, 4, "A canceled touch adds no waves and lets existing ones fade")
     layer._process(0.9)
 
     _touch(viewport, SCENERY_POINT, true)
@@ -74,26 +76,54 @@ func test_drag_cancel_and_hiding_cancel_a_background_gesture() -> void:
     viewport.free()
 
 
-func test_exposed_home_scenery_receives_taps_below_the_avatar_and_buttons() -> void:
+func test_home_holds_emit_over_the_avatar_and_keep_foreground_buttons_clickable() -> void:
     var viewport := _make_viewport()
     var home: HomeScreen = load("res://scenes/screens/HomeScreen.tscn").instantiate()
     viewport.add_child(home)
     var layer := home.background_particles
     layer.set_process(false)
     var play := [0]
+    var pets := [0]
     home.play_requested.connect(func() -> void: play[0] += 1)
+    home.blob.petted.connect(func() -> void: pets[0] += 1)
     await _settle()
 
     var play_point := home.play_button.get_global_rect().get_center()
     _mouse_press(viewport, play_point, true)
+    layer._process(0.36)
     _mouse_press(viewport, play_point, false)
     equal(play[0], 1, "Play still receives the click")
     equal(layer._touch_count, 0, "Play creates no background effect")
+    check(layer.touch_overlay.get_index() > home.get_node("SafeArea").get_index(),
+        "Touch particles draw in front of the avatar")
     var blob_point := home.blob.get_global_rect().get_center()
+    _mouse_press(viewport, blob_point, true)
+    _mouse_press(viewport, blob_point, false)
+    equal(layer._touch_count, 0, "An avatar click does not trigger a hold burst")
+    _mouse_press(viewport, blob_point, true)
+    layer._process(0.36)
+    equal(layer._touch_count, 2, "Holding the mouse button on Numblop emits a pair")
+    check(_fresh_burst_at(layer, blob_point), "The burst uses the avatar's screen position")
+    var mouse_point := blob_point + Vector2(30, 15)
+    _mouse_drag(viewport, mouse_point)
+    layer._process(0.25)
+    equal(layer._touch_count, 4, "Dragging the mouse across Numblop emits another pair")
+    check(_fresh_burst_at(layer, mouse_point), "The burst follows the mouse")
+    _mouse_press(viewport, mouse_point, false)
+    layer._process(0.25)
+    equal(layer._touch_count, 4, "Releasing the mouse stops new waves")
+    layer._process(0.9)
+
     _touch(viewport, blob_point, true)
-    layer._process(0.55)
-    _touch(viewport, blob_point, false)
-    equal(layer._touch_count, 0, "Holding Numblop creates no background effect")
+    var stroke_point := blob_point + Vector2(115, 0)
+    _touch_drag(viewport, stroke_point)
+    layer._process(0.36)
+    equal(layer._touch_count, 2, "Holding a finger on Numblop emits a pair")
+    check(_fresh_burst_at(layer, stroke_point), "The burst follows the stroking finger")
+    equal(pets[0], 1, "The avatar still responds to petting")
+    _touch(viewport, stroke_point, false)
+    layer._process(0.9)
+
     _touch(viewport, SCENERY_POINT, true)
     _touch(viewport, SCENERY_POINT, false)
     equal(layer._touch_count, 3, "Exposed Home scenery is still reachable")
@@ -147,10 +177,24 @@ func _settle() -> void:
     await tree.process_frame
 
 
-func _touch(viewport: Viewport, position: Vector2, pressed: bool) -> void:
+func _fresh_burst_at(layer: BackgroundParticles, point: Vector2) -> bool:
+    for particle in layer._particles:
+        if particle.is_touch and particle.age == 0.0 and particle.origin.distance_to(point) < 4.1:
+            return true
+    return false
+
+
+func _touch(viewport: Viewport, position: Vector2, pressed: bool, canceled := false) -> void:
     var event := InputEventScreenTouch.new()
     event.position = position
     event.pressed = pressed
+    event.canceled = canceled
+    viewport.push_input(event, true)
+
+
+func _touch_drag(viewport: Viewport, position: Vector2) -> void:
+    var event := InputEventScreenDrag.new()
+    event.position = position
     viewport.push_input(event, true)
 
 
@@ -160,4 +204,12 @@ func _mouse_press(viewport: Viewport, position: Vector2, pressed: bool) -> void:
     event.position = position
     event.global_position = position
     event.pressed = pressed
+    viewport.push_input(event, true)
+
+
+func _mouse_drag(viewport: Viewport, position: Vector2) -> void:
+    var event := InputEventMouseMotion.new()
+    event.position = position
+    event.global_position = position
+    event.button_mask = MOUSE_BUTTON_MASK_LEFT
     viewport.push_input(event, true)

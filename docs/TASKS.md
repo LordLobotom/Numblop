@@ -67,6 +67,8 @@ files it owned. These release and M5 items remain open:
   produce the signed release AAB, and verify its signature, manifest, ABIs, permissions, and
   packaged resources. Owns: version/export configuration, release documentation, and artifact
   verification.
+- `B48 DONE` Follow held mouse and touch input with repeating themed bursts on scenery and over
+  Numblop. Owns: background effect, Home scene and input routing, and gesture tests.
 
 - `B32 DONE` Ship dedicated achievement artwork at 192 px in `TrophyScreen` and 512 px RGBA8 for
   Play Console, with the 1254 px originals kept out of git and out of every export. Adds 1.76 MB to
