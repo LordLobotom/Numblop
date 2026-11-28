@@ -38,6 +38,9 @@ files it owned. These release and M5 items remain open:
   cosmetic store, with clean preview framing, all-language names, updated collection-achievement
   targets, and catalog tests. Owns: cosmetic catalog, localization, achievement targets, and state
   tests.
+- `B41 DONE` Add the supplied Grumpy hat, glasses, necklace, and footwear to the 100-coin cosmetic
+  store, with clean preview framing, all-language names, updated collection-achievement targets,
+  and catalog tests. Owns: cosmetic catalog, localization, achievement targets, and state tests.
 - `D31 DONE` Bump the Halloween-cosmetics build to public version `0.5.4` / Play code `26`,
   produce the signed release AAB, and verify its signature, manifest, ABIs, permissions, and
   packaged resources. Owns: version/export configuration, release documentation, and artifact

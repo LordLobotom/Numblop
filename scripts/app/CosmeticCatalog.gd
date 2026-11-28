@@ -115,6 +115,13 @@ static func hats() -> Array[Dictionary]:
             Rect2(161.0, 49.0, 463.0, 304.0),
             ACCESSORY_PRICE
         ),
+        _accessory(
+            "hat_grumpy",
+            "COSMETICS_HAT_GRUMPY",
+            "res://assets/cosmetics/hats/hat_grumpy.png",
+            Rect2(198.0, 110.0, 432.0, 207.0),
+            ACCESSORY_PRICE
+        ),
     ]
 
 
@@ -161,6 +168,13 @@ static func glasses() -> Array[Dictionary]:
             "COSMETICS_GLASSES_HALLOWEEN",
             "res://assets/cosmetics/glasses/glasses_halloween.png",
             Rect2(188.0, 282.0, 402.0, 146.0),
+            ACCESSORY_PRICE
+        ),
+        _accessory(
+            "glasses_grumpy",
+            "COSMETICS_GLASSES_GRUMPY",
+            "res://assets/cosmetics/glasses/glasses_grumpy.png",
+            Rect2(236.0, 302.0, 303.0, 119.0),
             ACCESSORY_PRICE
         ),
     ]
@@ -211,6 +225,13 @@ static func necklaces() -> Array[Dictionary]:
             Rect2(215.0, 394.0, 337.0, 171.0),
             ACCESSORY_PRICE
         ),
+        _accessory(
+            "necklace_grumpy",
+            "COSMETICS_NECKLACE_GRUMPY",
+            "res://assets/cosmetics/necklaces/necklace_grumpy.png",
+            Rect2(203.0, 400.0, 365.0, 149.0),
+            ACCESSORY_PRICE
+        ),
     ]
 
 
@@ -259,6 +280,13 @@ static func footwear() -> Array[Dictionary]:
             "COSMETICS_FOOTWEAR_HALLOWEEN",
             "res://assets/cosmetics/footwear/footwear_halloween.png",
             Rect2(208.0, 557.0, 354.0, 112.0),
+            ACCESSORY_PRICE
+        ),
+        _accessory(
+            "footwear_grumpy",
+            "COSMETICS_FOOTWEAR_GRUMPY",
+            "res://assets/cosmetics/footwear/foot_grumpy.png",
+            Rect2(197.0, 550.0, 372.0, 121.0),
             ACCESSORY_PRICE
         ),
     ]

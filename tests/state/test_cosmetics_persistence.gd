@@ -72,13 +72,13 @@ func test_legacy_save_defaults_to_the_cream_belly() -> void:
     )
 
 
-func test_supplied_accessory_catalog_has_free_empty_slots_and_halloween_items() -> void:
+func test_supplied_accessory_catalog_has_free_empty_slots_and_seasonal_items() -> void:
     var hats := CosmeticCatalog.hats()
     var glasses := CosmeticCatalog.glasses()
     var necklaces := CosmeticCatalog.necklaces()
-    equal(hats.size(), 8, "Empty slot plus seven hats")
-    equal(glasses.size(), 7, "Empty slot plus six glasses")
-    equal(necklaces.size(), 7, "Empty slot plus six necklaces")
+    equal(hats.size(), 9, "Empty slot plus eight hats")
+    equal(glasses.size(), 8, "Empty slot plus seven glasses")
+    equal(necklaces.size(), 8, "Empty slot plus seven necklaces")
     equal(hats[0]["price"], 0, "No-hat slot is free")
     equal(glasses[0]["price"], 0, "No-glasses slot is free")
     equal(necklaces[0]["price"], 0, "No-necklace slot is free")
@@ -89,6 +89,7 @@ func test_supplied_accessory_catalog_has_free_empty_slots_and_halloween_items() 
     equal(hats[5]["id"], "hat_dino", "Dino hat joins the hat catalog")
     equal(hats[6]["id"], "hat_pirat", "Pirate hat joins the hat catalog")
     equal(hats[7]["id"], "hat_halloween", "Halloween hat joins the hat catalog")
+    equal(hats[8]["id"], "hat_grumpy", "Grumpy hat joins the hat catalog")
     equal(glasses[4]["id"], "glasses_pirat", "Pirate eye patch joins the glasses catalog")
     equal(glasses[5]["id"], "glasses_star", "Star glasses join the glasses catalog")
     equal(
@@ -96,6 +97,7 @@ func test_supplied_accessory_catalog_has_free_empty_slots_and_halloween_items() 
         "glasses_halloween",
         "Halloween glasses join the glasses catalog"
     )
+    equal(glasses[7]["id"], "glasses_grumpy", "Grumpy glasses join the glasses catalog")
     equal(necklaces[4]["id"], "necklace_bow_tie", "Bow tie joins the necklace catalog")
     equal(necklaces[5]["id"], "necklace_skarf", "Scarf joins the necklace catalog")
     equal(
@@ -103,8 +105,13 @@ func test_supplied_accessory_catalog_has_free_empty_slots_and_halloween_items() 
         "necklace_halloween",
         "Halloween necklace joins the necklace catalog"
     )
+    equal(
+        necklaces[7]["id"],
+        "necklace_grumpy",
+        "Grumpy necklace joins the necklace catalog"
+    )
     var footwear := CosmeticCatalog.footwear()
-    equal(footwear.size(), 7, "Empty slot plus six footwear")
+    equal(footwear.size(), 8, "Empty slot plus seven footwear")
     equal(footwear[0]["price"], 0, "Bare feet stay free")
     for item in footwear.slice(1):
         equal(item["price"], 100, "Supplied footwear price")
@@ -118,6 +125,16 @@ func test_supplied_accessory_catalog_has_free_empty_slots_and_halloween_items() 
         footwear[6]["display_region"],
         Rect2(208.0, 557.0, 354.0, 112.0),
         "Halloween footwear preview follows the resized artwork"
+    )
+    equal(
+        footwear[7]["id"],
+        "footwear_grumpy",
+        "Grumpy footwear joins the footwear catalog"
+    )
+    equal(
+        footwear[7]["display_region"],
+        Rect2(197.0, 550.0, 372.0, 121.0),
+        "Grumpy footwear preview frames the supplied artwork"
     )
     equal(
         necklaces[2]["display_region"],

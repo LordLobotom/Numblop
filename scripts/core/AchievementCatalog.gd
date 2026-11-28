@@ -31,10 +31,10 @@ const COLLECTION_REWARD_COINS := 50
 const COLLECTION_TARGETS: Dictionary = {
     "body_color": 5,
     "belly_color": 6,
-    "hat": 7,
-    "glasses": 6,
-    "necklace": 6,
-    "footwear": 6,
+    "hat": 8,
+    "glasses": 7,
+    "necklace": 7,
+    "footwear": 7,
 }
 const ISLAND_ID_PREFIX := "island_"
 const ISLAND_REWARD_COINS := 50
