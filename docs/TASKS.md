@@ -75,6 +75,9 @@ files it owned. These release and M5 items remain open:
   that could replace a readable backup with a corrupt primary, reduce repeated achievement catalog
   construction, and make the opening animation safe to interrupt. See `docs/RELEASES.md` for
   measured APK, AAB, and estimated Play download sizes.
+- `B49 DONE` Split the main scene UI tests by screen, shared layout, and theme, preserving all
+  48 checks. Owns: `tests/ui/` and the corresponding test references in the architecture and
+  decision docs.
 
 - `B32 DONE` Ship dedicated achievement artwork at 192 px in `TrophyScreen` and 512 px RGBA8 for
   Play Console, with the 1254 px originals kept out of git and out of every export. Adds 1.76 MB to

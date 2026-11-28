@@ -272,3 +272,40 @@ func test_reward_screen_bundles_celebration_audio() -> void:
     for player_name in ["FanfarePlayer", "RewardPlayer", "XpPlayer", "ChestTapPlayer", "CoinPlayer"]:
         equal(scene.get_node("%%%s" % player_name).bus, "SFX", "%s bus" % player_name)
     scene.free()
+
+
+func test_only_one_treasure_chest_exists_in_the_whole_game() -> void:
+    var chest_screens: Array[String] = []
+    for scene_path in [
+        "res://scenes/screens/HomeScreen.tscn",
+        "res://scenes/screens/MapScreen.tscn",
+        "res://scenes/screens/CosmeticsScreen.tscn",
+        "res://scenes/screens/TrophyScreen.tscn",
+        "res://scenes/screens/SettingsScreen.tscn",
+        "res://scenes/screens/PracticeScreen.tscn",
+        "res://scenes/screens/RewardScreen.tscn",
+    ]:
+        var packed: PackedScene = load(scene_path)
+        check(packed != null, "Scene loads: %s" % scene_path)
+        if packed == null:
+            continue
+        var scene := packed.instantiate()
+        if _uses_chest_art(scene):
+            chest_screens.append(scene_path)
+        scene.free()
+    equal(
+        chest_screens,
+        ["res://scenes/screens/RewardScreen.tscn"],
+        "The reward screen owns the only chest"
+    )
+
+
+func _uses_chest_art(node: Node) -> bool:
+    for property_name in ["texture", "texture_normal"]:
+        var texture: Variant = node.get(property_name)
+        if texture is Texture2D and String(texture.resource_path).contains("/chest/"):
+            return true
+    for child in node.get_children():
+        if _uses_chest_art(child):
+            return true
+    return false

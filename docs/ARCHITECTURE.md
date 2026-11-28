@@ -172,7 +172,7 @@ file is the contract; do not restate its field list here.
   `SafeArea/Content/Header` PanelContainer on
   `ui/styles/header_panel.tres` with a 52 px title card. The headers are intentionally *not* an
   instanced component, because `unique_name_in_owner` resolves against the owner and would break.
-  `tests/ui/test_main_scene.gd` pins the shared size and face instead.
+  `tests/ui/test_screen_layout.gd` checks the shared title size and typeface.
 - The stage map consumes `AppState` presentation dictionaries. Partial mastery moves its progress
   bars and an unlock event reveals the next island, without giving UI code authority over the rule.
   Unlocked islands open a localized ten-fact detail whose bands render red, purple, orange, green.

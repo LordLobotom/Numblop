@@ -5,6 +5,7 @@ extends NumblopTestCase
 ## The same shape of contract as "every string in all shipped languages": the catalog is the source of
 ## truth, and art that is missing or oversized is a failure here rather than a surprise on a phone.
 
+const SceneTestHelpers = preload("res://tests/ui/scene_test_helpers.gd")
 const ICON_DIRECTORY := "res://ui/achievements"
 ## The tile is 64 px, so 192 covers a 3x display exactly.
 const ICON_SIZE := Vector2i(192, 192)
@@ -60,4 +61,40 @@ func test_the_trophy_screen_resolves_one_icon_per_achievement() -> void:
     )
 
     scene_tree.root.remove_child(scene)
+    scene.free()
+
+
+func test_trophy_screen_lists_achievements_under_the_best_streak() -> void:
+    var packed: PackedScene = load("res://scenes/screens/TrophyScreen.tscn")
+    check(packed != null, "Trophy scene must load")
+    if packed == null:
+        return
+    var scene := packed.instantiate()
+    check(scene.has_method("refresh_from_state"), "Trophies read persisted achievement state")
+    check(scene.has_method("set_presentation_state"), "Trophies support deterministic captures")
+    check(scene.get_node("%AchievementList") is VBoxContainer, "Achievement card list")
+    check(scene.get_node("%BestLabel") is Label, "Best streak summary")
+    check(not scene.has_node("%MilestoneList"), "Milestone history is replaced by achievements")
+    for button_name in ["OutfitButton", "MapButton", "HomeButton", "TrophyButton", "SettingsButton"]:
+        var button := SceneTestHelpers.nav_button(scene, button_name)
+        check(button.custom_minimum_size.y >= 48.0, "%s touch target" % button_name)
+    scene.free()
+
+
+func test_trophy_screen_builds_one_card_per_catalog_achievement() -> void:
+    var packed: PackedScene = load("res://scenes/screens/TrophyScreen.tscn")
+    check(packed != null, "Trophy scene must load")
+    if packed == null:
+        return
+    var scene: TrophyScreen = packed.instantiate()
+    var tree := Engine.get_main_loop() as SceneTree
+    tree.root.add_child(scene)
+    var entries: Array[Dictionary] = AppAchievementCatalog.evaluate(LearningProfile.new(), {
+        "completed_sessions": 1,
+        "best_streak": 12,
+    })
+    scene.set_presentation_state({"best_streak": 12, "achievements": entries})
+    var list: VBoxContainer = scene.get_node("%AchievementList")
+    equal(list.get_child_count(), entries.size(), "One card per achievement")
+    tree.root.remove_child(scene)
     scene.free()

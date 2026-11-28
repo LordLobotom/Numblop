@@ -468,8 +468,8 @@ title card measures 52 px.
   resolves against the node's owner, so moving `%TitleLabel` into an instanced sub-scene silently
   breaks the binding on all four screens and forces a property API plus four `_refresh_text()`
   rewrites. The interiors also still differ legitimately — a coin pill on Cosmetics, a crest on
-  Trophy, nothing on Map and Settings. `tests/ui/test_main_scene.gd` pays for that choice with
-  `test_screen_titles_share_one_size_and_face`, which pins the shared size and face directly.
+  Trophy, nothing on Map and Settings. `test_screen_titles_share_one_size_and_face` in
+  `tests/ui/test_screen_layout.gd` checks the shared title size and typeface.
 - **Secondary prose gets its own bubble** rather than a second line inside the title card: Map's
   description moved to `Content/Subheader`, and Settings' version line to `Content/VersionBar`
   below the settings card. Settings lost its subtitle entirely, and `SETTINGS_SUBTITLE` was
