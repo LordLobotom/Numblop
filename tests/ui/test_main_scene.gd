@@ -1467,7 +1467,7 @@ func test_trophy_screen_builds_one_card_per_catalog_achievement() -> void:
     var scene: TrophyScreen = packed.instantiate()
     var tree := Engine.get_main_loop() as SceneTree
     tree.root.add_child(scene)
-    var entries: Array[Dictionary] = AchievementCatalog.evaluate(LearningProfile.new(), {
+    var entries: Array[Dictionary] = AppAchievementCatalog.evaluate(LearningProfile.new(), {
         "completed_sessions": 1,
         "best_streak": 12,
     })

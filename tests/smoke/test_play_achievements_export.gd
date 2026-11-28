@@ -11,14 +11,31 @@ const EXPORTER := preload("res://tests/smoke/export_play_achievements.gd")
 
 func test_every_achievement_has_a_play_point_value() -> void:
     var points: Dictionary = EXPORTER.POINTS
-    for entry in AchievementCatalog.definitions():
+    for entry in EXPORTER.console_definitions():
         var achievement_id := String(entry["id"])
         check(points.has(achievement_id), "%s has a Play point value" % achievement_id)
     equal(
         points.size(),
-        AchievementCatalog.definitions().size(),
+        EXPORTER.console_definitions().size(),
         "No Play point value outlives the achievement it belonged to"
     )
+
+
+func test_console_rows_use_current_targets_for_the_mapped_collections() -> void:
+    var exporter := EXPORTER.new()
+    var previous_locale := TranslationServer.get_locale()
+    var definitions := EXPORTER.console_definitions()
+    var rows := exporter._metadata_rows(definitions, exporter._default_names(definitions))
+    var targets := AppAchievementCatalog.collection_targets()
+    for index in definitions.size():
+        var entry := definitions[index]
+        check(PlayGamesCatalog.has_achievement(entry["id"]), "Export row has a Console ID")
+        if entry["kind"] == AchievementCatalog.KIND_COLLECTION:
+            var columns := rows[index].split(",")
+            equal(int(columns[3]), targets[entry["category"]], "Collection export goal")
+            check(not columns[1].contains(str(columns[3])), "Collection copy has no embedded target")
+    TranslationServer.set_locale(previous_locale)
+    exporter.free()
 
 
 func test_play_point_values_obey_the_console_budget() -> void:
@@ -66,12 +83,13 @@ func test_no_achievement_text_contains_a_comma_in_any_language() -> void:
     var previous_locale := TranslationServer.get_locale()
     for locale in LanguageCatalog.locales():
         TranslationServer.set_locale(locale)
-        for entry in AchievementCatalog.definitions():
+        for entry in AppAchievementCatalog.definitions():
             var format_args: Variant = entry.get("format_args", {})
             for key in [String(entry["title_key"]), String(entry["description_key"])]:
                 var text := tr(key)
                 if format_args is Dictionary and not (format_args as Dictionary).is_empty():
                     text = text.format(format_args)
+                check(not text.is_empty() and text != key, "%s resolves in %s" % [key, locale])
                 check(
                     not text.contains(","),
                     "%s in %s has no comma: '%s'" % [key, locale, text]

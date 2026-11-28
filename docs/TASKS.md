@@ -51,6 +51,9 @@ files it owned. These release and M5 items remain open:
 - `B45 DONE` Add themed ambient particles and bounded scenery tap and hold gestures to Home and
   the Backgrounds preview. Verified input routing, rendered effects, and bundled sprites.
   Owns: background effect assets, scenes, UI, and gesture tests.
+- `B46 DONE` Derive all eight local collection goals from the shop, preserve earned trophies,
+  and localize count-free descriptions. Background and music medallions and Play IDs are pending.
+  Owns: achievement catalog, achievement presentation contracts, localization, and tests.
 - `D31 DONE` Bump the Halloween-cosmetics build to public version `0.5.4` / Play code `26`,
   produce the signed release AAB, and verify its signature, manifest, ABIs, permissions, and
   packaged resources. Owns: version/export configuration, release documentation, and artifact

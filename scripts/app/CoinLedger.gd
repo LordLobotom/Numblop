@@ -20,7 +20,7 @@ static func achievement_coins(granted_ids: Array) -> int:
     var total := 0
     for raw_id in granted_ids:
         if raw_id is String:
-            total += AchievementCatalog.reward_coins(String(raw_id))
+            total += AppAchievementCatalog.reward_coins(String(raw_id))
     return total
 
 

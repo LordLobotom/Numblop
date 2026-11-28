@@ -485,7 +485,7 @@ func _trophy_capture_state(islands_only: bool) -> Dictionary:
         profile.set_mastery(3, multiplier, 100)
         profile.set_mastery(4, multiplier, 74)
     var entries: Array[Dictionary] = []
-    for entry in AchievementCatalog.evaluate(profile, {
+    for entry in AppAchievementCatalog.evaluate(profile, {
         "completed_sessions": 24,
         "best_streak": 37,
         "experience": 240,

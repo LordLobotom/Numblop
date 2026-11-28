@@ -703,9 +703,11 @@ CSVs Console expects — no header rows, unquoted, comma-separated — plus the 
 | `AchievementsLocalizations.csv` | Name, Localized name, Localized description, Locale |
 | `AchievementsIconsMappings.csv` | Name, icon filename |
 
-Names, descriptions and step targets are read from `AchievementCatalog` and `strings.csv`, so what
-Console shows is what the game shows, in all twenty-one languages. English is the default locale and
-lives in the metadata file; the other nineteen are localization rows.
+The export reads names and descriptions from `strings.csv` and step targets from
+`AppAchievementCatalog`. English goes in the metadata file and the other twenty languages go in
+the localization file. The two local-only theme collections are excluded while their Console IDs
+and artwork are pending. Compare the existing Console targets with the generated values after the
+shop changes, since generating an export does not update the published definitions.
 
 **Locale codes come from the game's own language list in Play Games Services, not from the language
 tag.** A row naming a locale the game is not configured for rejects the entire import, and Console

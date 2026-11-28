@@ -16,7 +16,7 @@ func _init(data: Dictionary = {}) -> void:
             if raw_id is not String:
                 continue
             var achievement_id := String(raw_id)
-            if AchievementCatalog.has_achievement(achievement_id) and not granted.has(achievement_id):
+            if AppAchievementCatalog.reward_coins(achievement_id) > 0 and not granted.has(achievement_id):
                 granted.append(achievement_id)
 
 
@@ -26,10 +26,13 @@ func has_granted(achievement_id: String) -> bool:
 
 ## Marks an achievement as paid and returns its coin reward, or 0 when nothing is owed.
 func grant(achievement_id: String) -> int:
-    if not AchievementCatalog.has_achievement(achievement_id) or granted.has(achievement_id):
+    if granted.has(achievement_id):
+        return 0
+    var reward := AppAchievementCatalog.reward_coins(achievement_id)
+    if reward <= 0:
         return 0
     granted.append(achievement_id)
-    return AchievementCatalog.reward_coins(achievement_id)
+    return reward
 
 
 func to_dictionary() -> Dictionary:

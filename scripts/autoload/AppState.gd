@@ -284,15 +284,13 @@ func streak_state() -> Dictionary:
 
 
 func achievements_state() -> Dictionary:
-    var entries: Array[Dictionary] = []
-    for entry in AchievementCatalog.evaluate(profile, _achievement_statistics()):
-        entry["granted"] = achievements.has_granted(String(entry["id"]))
-        entries.append(entry)
     return {
         # The record the trophy screen shows rises during the run that sets it, rather than
         # waiting for the mistake that ends it.
         "best_streak": streak.best_count(),
-        "achievements": entries,
+        "achievements": AppAchievementCatalog.evaluate(
+            profile, _achievement_statistics(), achievements.granted
+        ),
     }
 
 
@@ -303,7 +301,7 @@ func sync_achievements() -> Array[Dictionary]:
         return []
     var newly_unlocked: Array[Dictionary] = []
     var awarded_coins := 0
-    for entry in AchievementCatalog.evaluate(profile, _achievement_statistics()):
+    for entry in AppAchievementCatalog.evaluate(profile, _achievement_statistics()):
         var achievement_id := String(entry["id"])
         if not bool(entry["completed"]) or achievements.has_granted(achievement_id):
             continue
@@ -352,13 +350,12 @@ func _achievement_statistics() -> Dictionary:
 ## profile starts every collection at zero.
 func _owned_paid_cosmetics() -> Dictionary:
     var owned: Dictionary = {}
-    for category in AchievementCatalog.COLLECTION_TARGETS:
-        var category_name := String(category)
+    for category in CosmeticCatalog.CATEGORIES:
         var count := 0
-        for item in CosmeticCatalog.items(category_name):
-            if int(item["price"]) > 0 and cosmetics.owns_item(category_name, String(item["id"])):
+        for item in CosmeticCatalog.items(category):
+            if int(item["price"]) > 0 and cosmetics.owns_item(category, String(item["id"])):
                 count += 1
-        owned[category_name] = count
+        owned[category] = count
     return owned
 
 

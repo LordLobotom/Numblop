@@ -12,7 +12,10 @@ extends RefCounted
 ## that. This is not an autoload; it is a class that belongs on the Play side of that wall.
 ##
 ## `tests/state/test_play_games_catalog.gd` fails if `AchievementCatalog` grows an achievement this
-## table does not know, which is what stops a new achievement from silently never reaching Play.
+## table does not know or explicitly mark as local, so omissions are deliberate.
+
+## Both collections work offline while dedicated artwork and Play Console IDs are pending.
+const LOCAL_ONLY_IDS: Array[String] = ["collection_background", "collection_music"]
 
 ## Numblop achievement id -> Play Console achievement id.
 ##

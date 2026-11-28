@@ -53,10 +53,9 @@ tools/                  Repeatable QA, capture, device, and export commands
 - `PracticeQuestion` is immutable-by-convention session data: fact, mode, choices, answer.
 - `SessionResult` records the round: per-answer audit records, correctness counts, and the per-fact
   mastery gains the end-of-round page presents.
-- `AchievementCatalog` defines and evaluates every achievement from supplied statistics plus a
-  profile. It is pure, so the same statistics always produce the same progress. It restates the paid
-  cosmetic count per category rather than importing `CosmeticCatalog`, and a test pins the two
-  together.
+- `AchievementCatalog` defines and evaluates achievements from a profile, supplied statistics,
+  and supplied collection targets. `AppAchievementCatalog` derives those targets from the shop's
+  paid items and projects existing grants as earned. The core stays independent of the app.
 - `DotVisualization` solves the domino-dot decomposition and layout for the wrong-answer correction
   for all 80 facts.
 
@@ -147,7 +146,7 @@ Two files: `user://profile.json` for everything the child earned, and `user://se
 device preferences. Compatibility comes from field-tolerant loaders plus an explicit `SaveMigration`
 step for the fields that must be computed rather than defaulted.
 
-The current save version is `12`. **Every field, every write path, the durability guarantees, the
+The current save version is `13`. **Every field, every write path, the durability guarantees, the
 migration history, and the coin ledger are documented in [`SAVE_SYSTEM.md`](SAVE_SYSTEM.md)** — that
 file is the contract; do not restate its field list here.
 

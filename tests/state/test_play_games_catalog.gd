@@ -6,24 +6,28 @@ extends NumblopTestCase
 ## fails at runtime: that achievement is quietly skipped forever. This is where it fails instead.
 
 
-func test_every_achievement_in_the_catalog_has_a_play_id() -> void:
-    for entry in AchievementCatalog.definitions():
+func test_every_achievement_has_a_play_id_or_is_explicitly_local_only() -> void:
+    for entry in AppAchievementCatalog.definitions():
         var achievement_id := String(entry["id"])
+        var mapped := PlayGamesCatalog.has_achievement(achievement_id)
+        var local_only := PlayGamesCatalog.LOCAL_ONLY_IDS.has(achievement_id)
         check(
-            PlayGamesCatalog.has_achievement(achievement_id),
-            "%s has a Play Console id" % achievement_id
+            mapped != local_only,
+            "%s is mapped or deliberately local-only" % achievement_id
         )
 
 
 func test_no_play_id_outlives_the_achievement_it_belonged_to() -> void:
     var known: Dictionary = {}
-    for entry in AchievementCatalog.definitions():
+    for entry in AppAchievementCatalog.definitions():
         known[String(entry["id"])] = true
     for local_id in PlayGamesCatalog.ACHIEVEMENT_IDS:
         check(
             known.has(String(local_id)),
             "%s is still an achievement the game has" % local_id
         )
+    for local_id in PlayGamesCatalog.LOCAL_ONLY_IDS:
+        check(known.has(local_id), "%s is still a local achievement" % local_id)
 
 
 func test_play_ids_are_unique_and_non_empty() -> void:

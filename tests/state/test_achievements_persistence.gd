@@ -111,18 +111,55 @@ func test_a_fresh_save_reports_no_finished_rounds() -> void:
 
 
 func test_collection_targets_match_the_paid_items_in_the_cosmetics_catalog() -> void:
-    for category in AchievementCatalog.COLLECTION_TARGETS:
-        var category_name := String(category)
-        var paid_items := 0
-        for item in CosmeticCatalog.items(category_name):
+    var entries := _achievement_entries()
+    for category in CosmeticCatalog.CATEGORIES:
+        var paid_ids: Array[String] = []
+        for item in CosmeticCatalog.items(category):
             if int(item["price"]) > 0:
-                paid_items += 1
-        check(paid_items > 0, "%s is a real cosmetic category" % category_name)
-        equal(
-            int(AchievementCatalog.COLLECTION_TARGETS[category]),
-            paid_items,
-            "%s collection target matches the shop" % category_name
-        )
+                paid_ids.append(String(item["id"]))
+        var achievement_id := AchievementCatalog.collection_id(category)
+        check(entries.has(achievement_id), "%s has a collection" % category)
+        var entry: Dictionary = entries.get(achievement_id, {})
+        equal(entry.get("target"), paid_ids.size(), "%s goal counts only paid items" % category)
+        equal(entry.get("progress"), 0, "%s starts empty" % category)
+        var state := _achievement_entries([], {category: paid_ids.size()})
+        check(state[achievement_id]["completed"], "%s completes at the current goal" % category)
+
+
+func test_granted_achievements_stay_earned_when_live_progress_is_lower() -> void:
+    var earned := LocalAchievements.new({"granted": ["collection_hat", "island_2"]})
+    var entries := _achievement_entries(earned.granted, {"hat": 1})
+    for id in earned.granted:
+        var entry: Dictionary = entries[id]
+        check(entry["completed"], "%s stays earned even with lower live progress" % id)
+        equal(entry["progress"], entry["target"], "%s has a full trophy bar" % id)
+        equal(earned.grant(id), 0, "%s still pays only once" % id)
+
+
+func test_new_theme_collection_rewards_round_trip_and_count_in_the_ledger() -> void:
+    _remove_test_file()
+    var achievements := LocalAchievements.new()
+    for id in ["collection_background", "collection_music"]:
+        equal(achievements.grant(id), 50, "A theme collection pays the usual reward")
+    equal(SaveManager.save_game_state(
+        LearningProfile.new(), 100, 0, TEST_PATH, {}, {}, null, achievements.to_dictionary()
+    ), OK, "Theme achievement save")
+    var loaded := LocalAchievements.new(SaveManager.load_achievements(TEST_PATH))
+    equal(loaded.granted, achievements.granted, "Theme collection grants round-trip")
+    equal(CoinLedger.achievement_coins(loaded.granted), 100, "Both rewards survive a merge ledger")
+    _remove_test_file()
+
+
+func _achievement_entries(
+    earned: Array[String] = [],
+    owned: Dictionary = {}
+) -> Dictionary:
+    var by_id: Dictionary = {}
+    for entry in AppAchievementCatalog.evaluate(
+        LearningProfile.new(), {"owned_cosmetics": owned}, earned
+    ):
+        by_id[entry["id"]] = entry
+    return by_id
 
 
 func _remove_test_file() -> void:

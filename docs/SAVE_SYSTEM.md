@@ -5,7 +5,7 @@ This document describes what the code does today. It is written from `scripts/au
 `scripts/app/`. When this file and any other document disagree, the code wins and this file is the
 one to correct first.
 
-Current save version: **12**.
+Current save version: **13**.
 
 ## Two files, two purposes
 
@@ -40,7 +40,7 @@ left out is re-read from disk before writing, so no save path can silently drop 
 
 ```json
 {
-  "version": 12,
+  "version": 13,
   "save_counter": 4213,
   "updated_at_unix": 1786000000,
   "highest_unlocked_index": 0,
@@ -222,7 +222,7 @@ Tests use it so one case cannot resurrect another's data through the backup.
 
 ## Versioning and migration
 
-`SAVE_VERSION` is `12`, defined as `SaveMigration.CURRENT_VERSION` so the two cannot drift.
+`SAVE_VERSION` is `13`, defined as `SaveMigration.CURRENT_VERSION` so the two cannot drift.
 
 Two mechanisms work together:
 
@@ -250,6 +250,7 @@ version on the way out, so a step can meet a dictionary it has already produced.
 | 10 | `save_counter`, `updated_at_unix`, `cloud`, `earned_rounds`, `earned_milestones` | **the ledger back-fill**: `earned_rounds = max(0, coins + derived_spent − derived_achievement_coins)`, with `earned_milestones = 0` |
 | 11 | `final_table_completed` | derive from 9× meeting the normal nine-of-ten-at-80 completion gate; otherwise `false` |
 | 12 | cosmetic background and music ownership and selection | Classic defaults via `LocalCosmetics`. The version protects these nested fields from older cloud clients. |
+| 13 | background and music collection IDs in `achievements.granted` | Existing grants load as before. The version protects the new grants from older cloud clients. |
 
 The v10 back-fill attributes everything not derivable to rounds. The split between rounds and
 milestones cannot be recovered after the fact, and only the sum is ever used — so the reconstructed

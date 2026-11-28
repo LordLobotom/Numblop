@@ -908,7 +908,19 @@ recorded on 2026-08-01.
 - Progress is therefore retroactive for free: an existing save already carries the experience, so
   the tiers a child has passed are granted the moment the save loads, like every other achievement.
 
+## 2026-11-28 — Collection goals follow the shop catalog
+
+- `AppAchievementCatalog` counts the current paid items in each shop category and passes the
+  totals to the pure core. Collection descriptions say what to collect. The progress bar shows
+  the current count and target.
+- All eight categories award 50 coins each. Once granted, a trophy remains earned even if its
+  target increases or a fact's mastery falls. The saved IDs still guard one-time payouts.
+- Background and music collections use the shared trophy crest until dedicated art is available.
+  They are local achievements pending Play Console IDs and artwork.
+
 ## 2026-08-05 — Collection achievements for the original six categories
+
+The 2026-11-28 decision above supersedes the category list and fixed targets in this entry.
 
 - Six collection achievements, 50 coins each: body colors, belly colors, hats, glasses,
   necklaces and shoes. A collection completes when every *paid* item of its category is owned;

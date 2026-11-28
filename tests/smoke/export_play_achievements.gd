@@ -99,7 +99,7 @@ func _ready() -> void:
         _fail("Could not create %s" % OUTPUT_DIRECTORY)
         return
 
-    var definitions := AchievementCatalog.definitions()
+    var definitions := console_definitions()
     var names := _default_names(definitions)
     _check_points(definitions)
     _check_names(names)
@@ -117,6 +117,14 @@ func _ready() -> void:
         return
     print("NUMBLOP_PLAY_ACHIEVEMENTS_OK")
     get_tree().quit(0)
+
+
+static func console_definitions() -> Array[Dictionary]:
+    var definitions: Array[Dictionary] = []
+    for entry in AppAchievementCatalog.definitions():
+        if not PlayGamesCatalog.LOCAL_ONLY_IDS.has(String(entry["id"])):
+            definitions.append(entry)
+    return definitions
 
 
 ## `Name,Description,Incremental Value,Steps Needed,Initial State,Points,List Order`, no header row.

@@ -17,7 +17,8 @@ extends RefCounted
 
 ## Version 12 protects the new cosmetic ownership fields from older cloud clients.
 ## LocalCosmetics handles missing fields with its normal defaults.
-const CURRENT_VERSION := 12
+## Version 13 protects new collection payouts from older cloud clients.
+const CURRENT_VERSION := 13
 
 ## The version that introduced the coin ledger, the monotonic write counter, and the cloud block.
 const LEDGER_VERSION := 10
