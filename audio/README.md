@@ -13,7 +13,9 @@ content.
 
 ## Current presentation roles
 
-- `backround_music.ogg` — streamed looping background music.
+- `backround_music.ogg` — the free Classic music choice.
+- `music/unlockable/` — Forest, Sea, Space, and Winter tracks supplied by the project owner
+  and encoded as Ogg Vorbis for offline playback. Original WAVs stay in the excluded `input/music/`.
 - `button.mp3` — compact buttons, language selection, and chest taps.
 - `Menu_Select_00.wav` — answer and Settings preview selection.
 - `turn_page.wav` — full-screen navigation transitions.

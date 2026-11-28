@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/MapScreen.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/ui/MapPath.gd" id="2_path"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/mianscreen_background.png" id="3_background"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/unlockable/background_classic.webp" id="3_background"]
 [ext_resource type="Font" path="res://ui/fonts/Baloo2Bold.tres" id="7_bold"]
 [ext_resource type="Script" path="res://scripts/ui/CenteredContentMargin.gd" id="10_centered_margin"]
 [ext_resource type="PackedScene" path="res://scenes/components/NavBar.tscn" id="11_navbar"]

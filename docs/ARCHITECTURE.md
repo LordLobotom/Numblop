@@ -147,7 +147,7 @@ Two files: `user://profile.json` for everything the child earned, and `user://se
 device preferences. Compatibility comes from field-tolerant loaders plus an explicit `SaveMigration`
 step for the fields that must be computed rather than defaulted.
 
-The current save version is `11`. **Every field, every write path, the durability guarantees, the
+The current save version is `12`. **Every field, every write path, the durability guarantees, the
 migration history, and the coin ledger are documented in [`SAVE_SYSTEM.md`](SAVE_SYSTEM.md)** — that
 file is the contract; do not restate its field list here.
 

@@ -1,8 +1,8 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/CosmeticsScreen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/components/BlobCharacter.tscn" id="14_blob"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/mianscreen_background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/unlockable/background_classic.webp" id="2_background"]
 [ext_resource type="Texture2D" path="res://ui/crests/crest_coin.png" id="4_coin"]
 [ext_resource type="Font" path="res://ui/fonts/Baloo2Bold.tres" id="10_bold"]
 [ext_resource type="AudioStream" path="res://audio/sfx/Menu_Select_00.wav" id="11_select"]
@@ -59,7 +59,7 @@ content_margin_right = 4.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="TabActive"]
-bg_color = Color(0.31, 0.77, 0.12, 1)
+bg_color = Color(0.2, 0.48, 0.23, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -68,6 +68,18 @@ content_margin_left = 4.0
 content_margin_top = 6.0
 content_margin_right = 4.0
 content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="TabFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.29, 0.18, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="DockPanel"]
 bg_color = Color(1, 1, 1, 0.96)
@@ -183,98 +195,105 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("TabPanel")
 
-[node name="TabRow" type="HBoxContainer" parent="SafeArea/Content/TabBar"]
-unique_name_in_owner = true
+[node name="TabRows" type="VBoxContainer" parent="SafeArea/Content/TabBar"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="ColorTab" type="Button" parent="SafeArea/Content/TabBar/TabRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+[node name="FirstRow" type="HBoxContainer" parent="SafeArea/Content/TabBar/TabRows"]
 layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_hover_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_focus_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("TabIdle")
-theme_override_styles/hover = SubResource("TabIdle")
-theme_override_styles/focus = SubResource("TabIdle")
-theme_override_styles/pressed = SubResource("TabActive")
-theme_override_styles/hover_pressed = SubResource("TabActive")
-expand_icon = true
-icon_alignment = 1
-vertical_icon_alignment = 1
+theme_override_constants/separation = 6
+alignment = 1
 
-[node name="HatsTab" type="Button" parent="SafeArea/Content/TabBar/TabRow"]
+[node name="ColorTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/FirstRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(70, 48)
 layout_mode = 2
-size_flags_horizontal = 3
 toggle_mode = true
-theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_hover_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_focus_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("TabIdle")
 theme_override_styles/hover = SubResource("TabIdle")
-theme_override_styles/focus = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
 theme_override_styles/pressed = SubResource("TabActive")
 theme_override_styles/hover_pressed = SubResource("TabActive")
-expand_icon = true
-icon_alignment = 1
-vertical_icon_alignment = 1
 
-[node name="GlassesTab" type="Button" parent="SafeArea/Content/TabBar/TabRow"]
+[node name="HatsTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/FirstRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(70, 48)
 layout_mode = 2
-size_flags_horizontal = 3
 toggle_mode = true
-theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_hover_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_focus_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("TabIdle")
 theme_override_styles/hover = SubResource("TabIdle")
-theme_override_styles/focus = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
 theme_override_styles/pressed = SubResource("TabActive")
 theme_override_styles/hover_pressed = SubResource("TabActive")
-expand_icon = true
-icon_alignment = 1
-vertical_icon_alignment = 1
 
-[node name="NecklacesTab" type="Button" parent="SafeArea/Content/TabBar/TabRow"]
+[node name="GlassesTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/FirstRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(70, 48)
 layout_mode = 2
-size_flags_horizontal = 3
 toggle_mode = true
-theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_hover_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_focus_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("TabIdle")
 theme_override_styles/hover = SubResource("TabIdle")
-theme_override_styles/focus = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
 theme_override_styles/pressed = SubResource("TabActive")
 theme_override_styles/hover_pressed = SubResource("TabActive")
-expand_icon = true
-icon_alignment = 1
-vertical_icon_alignment = 1
+
+[node name="NecklacesTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/FirstRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 48)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("TabIdle")
+theme_override_styles/hover = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
+theme_override_styles/pressed = SubResource("TabActive")
+theme_override_styles/hover_pressed = SubResource("TabActive")
+
+[node name="SecondRow" type="HBoxContainer" parent="SafeArea/Content/TabBar/TabRows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="FootwearTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/SecondRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 48)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("TabIdle")
+theme_override_styles/hover = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
+theme_override_styles/pressed = SubResource("TabActive")
+theme_override_styles/hover_pressed = SubResource("TabActive")
+
+[node name="BackgroundsTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/SecondRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 48)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("TabIdle")
+theme_override_styles/hover = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
+theme_override_styles/pressed = SubResource("TabActive")
+theme_override_styles/hover_pressed = SubResource("TabActive")
+
+[node name="MusicTab" type="Button" parent="SafeArea/Content/TabBar/TabRows/SecondRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 48)
+layout_mode = 2
+toggle_mode = true
+theme_override_styles/normal = SubResource("TabIdle")
+theme_override_styles/hover = SubResource("TabIdle")
+theme_override_styles/focus = SubResource("TabFocus")
+theme_override_styles/pressed = SubResource("TabActive")
+theme_override_styles/hover_pressed = SubResource("TabActive")
+
+[node name="CategoryLabel" type="Label" parent="SafeArea/Content/TabBar/TabRows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
+theme_override_fonts/font = ExtResource("10_bold")
+theme_override_font_sizes/font_size = 18
+text = "COSMETICS_TAB_COLOR"
+horizontal_alignment = 1
 
 [node name="CosmeticsPanel" type="PanelContainer" parent="SafeArea/Content"]
 custom_minimum_size = Vector2(336, 0)
@@ -298,27 +317,6 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="FootwearTab" type="Button" parent="SafeArea/Content/TabBar/TabRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-size_flags_horizontal = 3
-toggle_mode = true
-theme_override_colors/font_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_hover_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_focus_color = Color(0.19, 0.34, 0.24, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("10_bold")
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("TabIdle")
-theme_override_styles/hover = SubResource("TabIdle")
-theme_override_styles/focus = SubResource("TabIdle")
-theme_override_styles/pressed = SubResource("TabActive")
-theme_override_styles/hover_pressed = SubResource("TabActive")
-expand_icon = true
-icon_alignment = 1
-vertical_icon_alignment = 1
 
 [node name="Pages" type="VBoxContainer" parent="SafeArea/Content/CosmeticsPanel/Scroll/ScrollMargin"]
 unique_name_in_owner = true
@@ -415,6 +413,33 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 3
 
+[node name="BackgroundsPage" type="VBoxContainer" parent="SafeArea/Content/CosmeticsPanel/Scroll/ScrollMargin/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="BackgroundsGrid" type="GridContainer" parent="SafeArea/Content/CosmeticsPanel/Scroll/ScrollMargin/Pages/BackgroundsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="MusicPage" type="VBoxContainer" parent="SafeArea/Content/CosmeticsPanel/Scroll/ScrollMargin/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="MusicGrid" type="GridContainer" parent="SafeArea/Content/CosmeticsPanel/Scroll/ScrollMargin/Pages/MusicPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+
 [node name="Dock" type="PanelContainer" parent="SafeArea/Content"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 168)
@@ -427,11 +452,20 @@ theme_override_constants/separation = 12
 
 [node name="PreviewFrame" type="PanelContainer" parent="SafeArea/Content/Dock/DockRow"]
 unique_name_in_owner = true
+clip_contents = true
 custom_minimum_size = Vector2(148, 140)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("PreviewSlot")
+
+[node name="PreviewBackdrop" type="TextureRect" parent="SafeArea/Content/Dock/DockRow/PreviewFrame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="PreviewBlob" parent="SafeArea/Content/Dock/DockRow/PreviewFrame" instance=ExtResource("14_blob")]
 unique_name_in_owner = true

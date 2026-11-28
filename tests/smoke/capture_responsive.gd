@@ -18,6 +18,8 @@ const SCREENS: Array[String] = [
     "cosmetics_buy",
     "cosmetics_hat",
     "cosmetics_footwear",
+    "cosmetics_background",
+    "cosmetics_music",
     "trophy",
     "trophy_islands",
     "practice_setup",
@@ -129,7 +131,7 @@ func _create_screen(screen_name: String) -> Control:
     var scene_path := "res://scenes/screens/HomeScreen.tscn"
     if screen_name in ["choice", "milestone", "streak_flash", "keypad", "correction", "correction_max"]:
         scene_path = "res://scenes/screens/PracticeScreen.tscn"
-    elif screen_name in ["cosmetics", "cosmetics_color", "cosmetics_buy", "cosmetics_hat", "cosmetics_footwear"]:
+    elif screen_name.begins_with("cosmetics"):
         scene_path = "res://scenes/screens/CosmeticsScreen.tscn"
     elif screen_name in ["trophy", "trophy_islands"]:
         scene_path = "res://scenes/screens/TrophyScreen.tscn"
@@ -196,7 +198,8 @@ func _configure_screen(screen: Control, screen_name: String, locale: String) -> 
             elif screen_name == "home_name":
                 home.show_name_dialog()
                 home.name_input.text = "Anička"
-        "cosmetics", "cosmetics_color", "cosmetics_buy", "cosmetics_hat", "cosmetics_footwear":
+        "cosmetics", "cosmetics_color", "cosmetics_buy", "cosmetics_hat", "cosmetics_footwear", \
+        "cosmetics_background", "cosmetics_music":
             var cosmetics_screen := screen as CosmeticsScreen
             var selected_id := (
                 "blue" if screen_name == "cosmetics_color" else "green"
@@ -241,6 +244,12 @@ func _configure_screen(screen: Control, screen_name: String, locale: String) -> 
                 "glasses": glasses,
                 "necklaces": necklaces,
                 "footwear": footwear,
+                "backgrounds": _cosmetic_capture_items(
+                    CosmeticCatalog.CATEGORY_BACKGROUND, CosmeticCatalog.DEFAULT_BACKGROUND_ID
+                ),
+                "music": _cosmetic_capture_items(
+                    CosmeticCatalog.CATEGORY_MUSIC, CosmeticCatalog.DEFAULT_MUSIC_ID
+                ),
             })
             if screen_name == "cosmetics_buy":
                 cosmetics_screen.preview_body_color("pink")
@@ -251,6 +260,10 @@ func _configure_screen(screen: Control, screen_name: String, locale: String) -> 
                     CosmeticCatalog.CATEGORY_FOOTWEAR,
                     "footwear_sneakers"
                 )
+            elif screen_name == "cosmetics_background":
+                cosmetics_screen.preview_item(CosmeticCatalog.CATEGORY_BACKGROUND, "background_space")
+            elif screen_name == "cosmetics_music":
+                cosmetics_screen.preview_item(CosmeticCatalog.CATEGORY_MUSIC, "music_winter")
         "trophy", "trophy_islands":
             var trophy_screen := screen as TrophyScreen
             # The island cards sit below the fold, so they get their own capture.

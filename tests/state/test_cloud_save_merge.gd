@@ -17,6 +17,28 @@ func test_merging_a_save_with_itself_changes_nothing() -> void:
     equal(merged["coins"], save["coins"], "Balance unchanged")
 
 
+func test_merging_preserves_background_and_music_purchases() -> void:
+    var background := CosmeticCatalog.CATEGORY_BACKGROUND
+    var music := CosmeticCatalog.CATEGORY_MUSIC
+    var local := _save({
+        "save_counter": 5,
+        "earned_rounds": 400,
+        "cosmetics": _owning([[background, "background_forest"], [music, "music_forest"]]),
+    })
+    var remote := _save({
+        "save_counter": 7,
+        "earned_rounds": 400,
+        "cosmetics": _owning([[background, "background_space"], [music, "music_sea"]]),
+    })
+    var merged := CloudSaveMerge.merge(local, remote)
+    var inventory := LocalCosmetics.new(merged["cosmetics"])
+    check(inventory.owns_item(background, "background_forest"), "Local background survives")
+    check(inventory.owns_item(music, "music_forest"), "Local track survives")
+    equal(inventory.selected_background, "background_space", "Newer background selection wins")
+    equal(inventory.selected_music, "music_sea", "Newer track selection wins")
+    equal(CoinLedger.spent_coins(inventory), 400, "Only actual purchases contribute to spending")
+
+
 func test_merging_is_commutative_for_everything_but_this_device_s_own_fields() -> void:
     var alpha := _save({
         "experience": 300,

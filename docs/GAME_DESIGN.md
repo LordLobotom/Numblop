@@ -106,21 +106,28 @@ Trophies is a read-only screen with two parts:
 
 ### Outfit
 
-Outfit opens a compact cosmetics shop without a character preview, organised into tabs:
+Outfit opens a cosmetics shop with seven illustrated pictogram tabs and a dock for previewing the
+selected item.
 
 | Category | Free default | Paid items |
 |---|---|---:|
 | Body colour | green | 5 |
 | Belly colour | cream | 6 |
-| Hats | none | 6 |
-| Glasses | none | 5 |
-| Necklaces | none | 5 |
-| Shoes | none | 5 |
+| Hats | none | 8 |
+| Glasses | none | 7 |
+| Necklaces | none | 7 |
+| Shoes | none | 7 |
+| Backgrounds | Classic | 4 |
+| Music | Classic (original track) | 4 |
 
 Every paid item costs 100 coins. Body and belly colours are circular swatches; the four accessory
 categories use rounded square cards with supplied transparent artwork, and each has a free empty card
-that removes that category. Tapping an owned item equips it. Tapping a locked item exposes a separate
-purchase action. Purchases and selections persist locally.
+that removes that category. Tapping a card previews it. The action button applies an owned item or
+buys and applies a locked one. The Backgrounds tab shows the full portrait artwork on its own in
+the dock. Music choices use the supplied themed record artwork. Tap a record to audition it
+through the Music volume control and tap again to end the preview. Playback returns to the saved track.
+Background and music choices are independent. Both apply throughout the game and work offline.
+Purchases and selections persist in the profile.
 
 ### Settings
 
@@ -160,7 +167,7 @@ even if the underlying statistic later drops.
 | First steps | 1 completed round | 100 |
 | Streak | 10 / 20 / 50 / 100 / 500 / 1000 correct answers in a row | `min(target, 50)` |
 | Experience | 500 / 1000 / 5000 / 10000 XP | 50 each |
-| Collection | every paid item of one cosmetic category | 50 each |
+| Collection | every paid item in one of the six colour or outfit categories | 50 each |
 | Island | all 10 facts of one table at mastery 100 | 50 each |
 
 Notes that keep the numbers honest:

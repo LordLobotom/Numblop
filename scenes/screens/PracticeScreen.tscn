@@ -1,7 +1,7 @@
 [gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/PracticeScreen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/mianscreen_background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/unlockable/background_classic.webp" id="2_background"]
 [ext_resource type="PackedScene" path="res://scenes/components/NumericKeypad.tscn" id="3_keypad"]
 [ext_resource type="Font" path="res://ui/fonts/Baloo2Bold.tres" id="4_bold"]
 [ext_resource type="Script" path="res://scripts/ui/DotFactVisual.gd" id="5_dot_visual"]

@@ -45,6 +45,8 @@ var _pending_unlocked_table := 0
 var _web_audio_unlocked := false
 var _web_audio_unlock_pending := false
 var _practice_setup_from_table := 0
+var _selected_music_id := CosmeticCatalog.DEFAULT_MUSIC_ID
+var _preview_music_id := ""
 
 
 func _ready() -> void:
@@ -69,6 +71,7 @@ func _ready() -> void:
     cosmetics_screen.map_requested.connect(_on_cosmetics_map_requested)
     cosmetics_screen.trophy_requested.connect(_on_trophy_requested)
     cosmetics_screen.settings_requested.connect(_on_settings_requested)
+    cosmetics_screen.music_preview_requested.connect(_on_music_preview_requested)
     trophy_screen.home_requested.connect(_on_trophy_home_requested)
     trophy_screen.map_requested.connect(_on_map_requested)
     trophy_screen.outfit_requested.connect(_on_cosmetics_requested)
@@ -87,7 +90,9 @@ func _ready() -> void:
     EventBus.session_interrupted.connect(_on_session_interrupted)
     EventBus.table_unlocked.connect(_on_table_unlocked)
     EventBus.back_requested.connect(_on_back_requested)
+    EventBus.cosmetics_changed.connect(_apply_theme_choices)
     music_player.finished.connect(_on_music_finished)
+    _apply_theme_choices(AppState.cosmetics_state())
     if not OS.has_feature("web") and not music_player.playing:
         music_player.play()
     if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
@@ -435,7 +440,51 @@ func _on_exit_requested() -> void:
 
 
 func _on_music_finished() -> void:
-    music_player.play()
+    if _can_play_music():
+        music_player.play()
+
+
+func _apply_theme_choices(state: Dictionary) -> void:
+    var background_id := String(state.get(
+        "selected_background", CosmeticCatalog.DEFAULT_BACKGROUND_ID
+    ))
+    var item := CosmeticCatalog.item(CosmeticCatalog.CATEGORY_BACKGROUND, background_id)
+    if not item.is_empty():
+        var texture := load(String(item["texture_path"])) as Texture2D
+        if texture != null:
+            for screen in get_children():
+                # The shop manages its own backdrop while previewing unowned art.
+                if screen == cosmetics_screen:
+                    continue
+                var backdrop := screen.get_node_or_null("Background") as TextureRect
+                if backdrop != null:
+                    backdrop.texture = texture
+    _selected_music_id = String(state.get("selected_music", CosmeticCatalog.DEFAULT_MUSIC_ID))
+    _apply_music_choice()
+
+
+func _on_music_preview_requested(item_id: String) -> void:
+    _preview_music_id = item_id
+    _apply_music_choice()
+
+
+func _apply_music_choice() -> void:
+    var item_id := _selected_music_id if _preview_music_id.is_empty() else _preview_music_id
+    var item := CosmeticCatalog.item(CosmeticCatalog.CATEGORY_MUSIC, item_id)
+    var path := String(item.get("stream_path", CosmeticCatalog.CLASSIC_MUSIC_PATH))
+    if music_player.stream != null and music_player.stream.resource_path == path:
+        return
+    var stream := load(path) as AudioStream
+    if stream == null:
+        return
+    music_player.stop()
+    music_player.stream = stream
+    if _can_play_music():
+        music_player.play()
+
+
+func _can_play_music() -> bool:
+    return not OS.has_feature("web") or _web_audio_unlocked or _web_audio_unlock_pending
 
 
 func _play_confirm_sfx() -> void:

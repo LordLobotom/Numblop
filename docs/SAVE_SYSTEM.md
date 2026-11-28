@@ -5,7 +5,7 @@ This document describes what the code does today. It is written from `scripts/au
 `scripts/app/`. When this file and any other document disagree, the code wins and this file is the
 one to correct first.
 
-Current save version: **11**.
+Current save version: **12**.
 
 ## Two files, two purposes
 
@@ -40,7 +40,7 @@ left out is re-read from disk before writing, so no save path can silently drop 
 
 ```json
 {
-  "version": 11,
+  "version": 12,
   "save_counter": 4213,
   "updated_at_unix": 1786000000,
   "highest_unlocked_index": 0,
@@ -64,7 +64,11 @@ left out is re-read from disk before writing, so no save path can silently drop 
     "unlocked_necklaces": ["necklace_none"],
     "selected_necklace": "necklace_none",
     "unlocked_footwear": ["footwear_none"],
-    "selected_footwear": "footwear_none"
+    "selected_footwear": "footwear_none",
+    "unlocked_backgrounds": ["background_classic"],
+    "selected_background": "background_classic",
+    "unlocked_music": ["music_classic"],
+    "selected_music": "music_classic"
   },
   "streak": {
     "current_count": 0,
@@ -101,7 +105,7 @@ left out is re-read from disk before writing, so no save path can silently drop 
 | `completed_sessions` | int ≥ 0 | `LocalProgress` | If it is `0` while `experience > 0`, it is back-filled to `1`: that save predates the counter but proves at least one finished round. |
 | `earned_rounds` | int ≥ 0 | `LocalProgress` | Lifetime coins from finished rounds. Monotonic. See "The coin ledger". |
 | `earned_milestones` | int ≥ 0 | `LocalProgress` | Lifetime coins from mastery-band milestones. Monotonic. |
-| `cosmetics` | 6 `unlocked_*` arrays + 6 `selected_*` ids | `LocalCosmetics` | Item ids are validated against `CosmeticCatalog`; unknown ids are dropped. The free default of each category is always present. A `selected_*` id that is not owned falls back to the category default. |
+| `cosmetics` | 8 `unlocked_*` arrays + 8 `selected_*` ids | `LocalCosmetics` | Item ids are validated against `CosmeticCatalog`. The free defaults are always present. Invalid or unowned selections fall back to the respective defaults. |
 | `streak` | `current_count`, `all_time_high`, `milestones[]` | `LocalStreak` | Milestones must be strictly increasing in `count`; any row that is not is dropped. `utc_offset_minutes` is clamped to ±14 h. `all_time_high` is raised to the highest surviving milestone. |
 | `achievements.granted` | array of achievement ids | `LocalAchievements` | Ids are validated against `AchievementCatalog`; unknown and duplicate ids are dropped. This set is the only thing that makes an achievement reward one-time, **and** the source the ledger derives achievement earnings from. |
 | `onboarding` | `completed` bool, `step` int | `LocalOnboarding` | Anything that is not a real bool counts as "not finished", so a corrupt save replays the tutorial rather than skipping it. |
@@ -218,7 +222,7 @@ Tests use it so one case cannot resurrect another's data through the backup.
 
 ## Versioning and migration
 
-`SAVE_VERSION` is `11`, defined as `SaveMigration.CURRENT_VERSION` so the two cannot drift.
+`SAVE_VERSION` is `12`, defined as `SaveMigration.CURRENT_VERSION` so the two cannot drift.
 
 Two mechanisms work together:
 
@@ -245,6 +249,7 @@ version on the way out, so a step can meet a dictionary it has already produced.
 | 9 | `onboarding` | none — plus `AppState` adopting a save with finished rounds as onboarded |
 | 10 | `save_counter`, `updated_at_unix`, `cloud`, `earned_rounds`, `earned_milestones` | **the ledger back-fill**: `earned_rounds = max(0, coins + derived_spent − derived_achievement_coins)`, with `earned_milestones = 0` |
 | 11 | `final_table_completed` | derive from 9× meeting the normal nine-of-ten-at-80 completion gate; otherwise `false` |
+| 12 | cosmetic background and music ownership and selection | Classic defaults via `LocalCosmetics`. The version protects these nested fields from older cloud clients. |
 
 The v10 back-fill attributes everything not derivable to rounds. The split between rounds and
 milestones cannot be recovered after the fact, and only the sum is ever used — so the reconstructed
@@ -254,9 +259,9 @@ ledger reproduces the exact balance the save already had, which is what
 ### A save from a newer build
 
 `SaveMigration.is_from_newer_build()` reports it. The local game keeps playing regardless — refusing
-to load would look like data loss to a child — and unknown-field preservation means the round trip
-does not destroy anything. It matters for a **cloud snapshot**, where overwriting a newer schema
-really would destroy fields this build cannot represent; that rule is specified in
+to load would look like data loss to a child — and unknown top-level fields survive a local round
+trip. Nested models validate and reserialize the fields they know. The version guard prevents
+an older client from overwriting a newer **cloud snapshot**. See
 [`GOOGLE_PLAY_GAMES.md`](GOOGLE_PLAY_GAMES.md) §6.2.
 
 ### Adding a field in future

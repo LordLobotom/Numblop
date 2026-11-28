@@ -1,7 +1,7 @@
 [gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/SettingsScreen.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/mianscreen_background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/unlockable/background_classic.webp" id="2_background"]
 [ext_resource type="Font" path="res://ui/fonts/Baloo2Bold.tres" id="9_bold"]
 [ext_resource type="AudioStream" path="res://audio/sfx/Menu_Select_00.wav" id="10_preview"]
 [ext_resource type="Script" path="res://scripts/ui/CenteredContentMargin.gd" id="12_centered_margin"]

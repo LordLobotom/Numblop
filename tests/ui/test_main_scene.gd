@@ -1240,12 +1240,21 @@ func test_cosmetics_screen_has_previewing_shop_purchase_and_navigation_contracts
     check(scene.get_node("%ItemNameLabel") is Label, "Dock names the selected item")
     check(scene.get_node("%PriceLabel") is Label, "Dock prices the selected item")
 
-    for tab_name in ["ColorTab", "HatsTab", "GlassesTab", "NecklacesTab"]:
+    for tab_name in [
+        "ColorTab", "HatsTab", "GlassesTab", "NecklacesTab", "FootwearTab",
+        "BackgroundsTab", "MusicTab",
+    ]:
         var tab: BaseButton = scene.get_node("%%%s" % tab_name)
+        check(tab.custom_minimum_size.x >= 48.0, "%s touch width" % tab_name)
         check(tab.custom_minimum_size.y >= 48.0, "%s touch target" % tab_name)
         check(tab.toggle_mode, "%s behaves as a category tab" % tab_name)
+    equal(scene.get_node("%ColorTab").get_parent().get_child_count(), 4, "Four tabs in first row")
+    equal(scene.get_node("%MusicTab").get_parent().get_child_count(), 3, "Three tabs in second row")
     check(scene.get_node("%ColorPage").visible, "Body color opens first")
-    for hidden_page in ["HatsPage", "GlassesPage", "NecklacesPage"]:
+    for hidden_page in [
+        "HatsPage", "GlassesPage", "NecklacesPage", "FootwearPage",
+        "BackgroundsPage", "MusicPage",
+    ]:
         check(
             not scene.get_node("%%%s" % hidden_page).visible,
             "%s starts hidden behind its tab" % hidden_page
@@ -1281,7 +1290,8 @@ func test_cosmetics_screen_has_previewing_shop_purchase_and_navigation_contracts
         "Necklaces use three identifiable cards per row"
     )
     for grid_name in [
-        "ColorGrid", "BellyGrid", "HatsGrid", "GlassesGrid", "NecklacesGrid", "FootwearGrid"
+        "ColorGrid", "BellyGrid", "HatsGrid", "GlassesGrid", "NecklacesGrid", "FootwearGrid",
+        "BackgroundsGrid", "MusicGrid",
     ]:
         var grid: GridContainer = scene.get_node("%%%s" % grid_name)
         check(
@@ -1312,6 +1322,8 @@ func test_no_cosmetics_page_pushes_the_screen_past_the_display_edge() -> void:
         CosmeticCatalog.CATEGORY_GLASSES,
         CosmeticCatalog.CATEGORY_NECKLACE,
         CosmeticCatalog.CATEGORY_FOOTWEAR,
+        CosmeticCatalog.CATEGORY_BACKGROUND,
+        CosmeticCatalog.CATEGORY_MUSIC,
     ]:
         scene._show_category(category)
         check(
@@ -1320,6 +1332,61 @@ func test_no_cosmetics_page_pushes_the_screen_past_the_display_edge() -> void:
                 category, scene.get_combined_minimum_size().x
             ]
         )
+    _release_audio_streams(scene)
+    scene_tree.root.remove_child(scene)
+    scene.free()
+
+
+func test_theme_previews_are_temporary_and_equipped_themes_apply_game_wide() -> void:
+    var packed: PackedScene = load("res://scenes/Main.tscn")
+    var scene := packed.instantiate()
+    var scene_tree := Engine.get_main_loop() as SceneTree
+    scene_tree.root.add_child(scene)
+    var shop: CosmeticsScreen = scene.get_node("CosmeticsScreen")
+    var player: AudioStreamPlayer = scene.get_node("%MusicPlayer")
+    var home_background: TextureRect = scene.get_node("HomeScreen/Background")
+    var practice_background: TextureRect = scene.get_node("PracticeScreen/Background")
+
+    var state := AppState.cosmetics_state()
+    state["selected_background"] = "background_space"
+    state["selected_music"] = "music_sea"
+    scene._apply_theme_choices(state)
+    shop.set_presentation_state(state)
+    shop.show()
+    equal(home_background.texture.resource_path.get_file(), "background_space.webp", "Home theme")
+    equal(practice_background.texture, home_background.texture, "Practice uses the same theme")
+    shop.preview_item(CosmeticCatalog.CATEGORY_BACKGROUND, "background_forest")
+    equal(shop.background.texture.resource_path.get_file(), "background_forest.webp", "Live art")
+    equal(home_background.texture.resource_path.get_file(), "background_space.webp", "Preview stays in shop")
+    check(not shop.preview_blob.visible, "Artwork has the dock to itself")
+    equal(shop.preview_backdrop.texture, shop.background.texture, "Dock shows the chosen artwork")
+    shop.preview_item(CosmeticCatalog.CATEGORY_MUSIC, "music_winter")
+    var winter: CosmeticItemCard = shop.music_grid.get_child(4)
+    for child in shop.music_grid.get_children():
+        var card := child as CosmeticItemCard
+        equal(
+            card.item_texture.resource_path,
+            "res://ui/cosmetics/music/%s.png" % card.item_id,
+            "Track uses its supplied disc: " + card.item_id
+        )
+    check(winter.auditioning, "Record shows the stop control while auditioning")
+    for category: String in shop._tab_buttons:
+        var tab: Button = shop._tab_buttons[category]
+        equal(
+            tab.icon.resource_path, CosmeticsScreen.TAB_ICONS[category].resource_path,
+            "Tab uses its supplied pictogram: " + category
+        )
+    equal(shop.category_label.text, shop.tr("COSMETICS_TAB_MUSIC"), "Localized active category")
+    equal(player.stream.resource_path.get_file(), "music_winter.ogg", "Audition track")
+    equal(shop.background.texture, home_background.texture, "Leaving art restores selected backdrop")
+    check(shop.preview_blob.visible, "Blob returns in other categories")
+    winter.pressed.emit()
+    check(not winter.auditioning, "Tapping again stops auditioning")
+    equal(player.stream.resource_path.get_file(), "music_sea.ogg", "Stopping restores saved track")
+    winter.pressed.emit()
+    shop.hide()
+    equal(player.stream.resource_path.get_file(), "music_sea.ogg", "Leaving shop restores saved track")
+
     _release_audio_streams(scene)
     scene_tree.root.remove_child(scene)
     scene.free()

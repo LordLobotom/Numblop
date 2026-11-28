@@ -7,6 +7,8 @@ const CATEGORY_HAT := "hat"
 const CATEGORY_GLASSES := "glasses"
 const CATEGORY_NECKLACE := "necklace"
 const CATEGORY_FOOTWEAR := "footwear"
+const CATEGORY_BACKGROUND := "background"
+const CATEGORY_MUSIC := "music"
 
 ## Every category, in shop tab order. The canonical list for anything that has to walk the whole
 ## catalog, such as totalling what a profile has spent.
@@ -17,6 +19,8 @@ const CATEGORIES: Array[String] = [
     CATEGORY_GLASSES,
     CATEGORY_NECKLACE,
     CATEGORY_FOOTWEAR,
+    CATEGORY_BACKGROUND,
+    CATEGORY_MUSIC,
 ]
 
 const DEFAULT_BODY_COLOR_ID := "green"
@@ -25,8 +29,15 @@ const DEFAULT_HAT_ID := "hat_none"
 const DEFAULT_GLASSES_ID := "glasses_none"
 const DEFAULT_NECKLACE_ID := "necklace_none"
 const DEFAULT_FOOTWEAR_ID := "footwear_none"
+const DEFAULT_BACKGROUND_ID := "background_classic"
+const DEFAULT_MUSIC_ID := "music_classic"
 const BODY_COLOR_PRICE := 100
 const ACCESSORY_PRICE := 100
+const THEME_PRICE := 100
+const THEMES: Array[String] = ["classic", "forest", "sea", "space", "winter"]
+const BACKGROUND_DIRECTORY := "res://assets/backgrounds/unlockable/"
+const MUSIC_DIRECTORY := "res://audio/music/unlockable/"
+const CLASSIC_MUSIC_PATH := "res://audio/music/backround_music.ogg"
 
 
 static func body_colors() -> Array[Dictionary]:
@@ -306,7 +317,30 @@ static func items(category: String) -> Array[Dictionary]:
             return necklaces()
         CATEGORY_FOOTWEAR:
             return footwear()
+        CATEGORY_BACKGROUND, CATEGORY_MUSIC:
+            return _theme_items(category)
     return []
+
+
+static func _theme_items(category: String) -> Array[Dictionary]:
+    var result: Array[Dictionary] = []
+    for theme_name in THEMES:
+        var is_classic := theme_name == "classic"
+        var entry := {
+            "id": "%s_%s" % [category, theme_name],
+            "name_key": "COSMETICS_THEME_%s" % theme_name.to_upper(),
+            "price": 0 if is_classic else THEME_PRICE,
+        }
+        if category == CATEGORY_MUSIC:
+            entry["stream_path"] = (
+                CLASSIC_MUSIC_PATH if is_classic
+                else MUSIC_DIRECTORY + "music_%s.ogg" % theme_name
+            )
+        else:
+            entry["texture_path"] = BACKGROUND_DIRECTORY + "background_%s.webp" % theme_name
+            entry["display_region"] = Rect2(0, 0, 941, 1672)
+        result.append(entry)
+    return result
 
 
 static func item(category: String, item_id: String) -> Dictionary:

@@ -13,6 +13,10 @@ var unlocked_necklaces: Array[String] = [CosmeticCatalog.DEFAULT_NECKLACE_ID]
 var selected_necklace := CosmeticCatalog.DEFAULT_NECKLACE_ID
 var unlocked_footwear: Array[String] = [CosmeticCatalog.DEFAULT_FOOTWEAR_ID]
 var selected_footwear := CosmeticCatalog.DEFAULT_FOOTWEAR_ID
+var unlocked_backgrounds: Array[String] = [CosmeticCatalog.DEFAULT_BACKGROUND_ID]
+var selected_background := CosmeticCatalog.DEFAULT_BACKGROUND_ID
+var unlocked_music: Array[String] = [CosmeticCatalog.DEFAULT_MUSIC_ID]
+var selected_music := CosmeticCatalog.DEFAULT_MUSIC_ID
 
 
 func _init(data: Dictionary = {}) -> void:
@@ -45,6 +49,16 @@ func _init(data: Dictionary = {}) -> void:
         data.get("unlocked_footwear", []),
         CosmeticCatalog.CATEGORY_FOOTWEAR,
         unlocked_footwear
+    )
+    _load_unlocked_items(
+        data.get("unlocked_backgrounds", []),
+        CosmeticCatalog.CATEGORY_BACKGROUND,
+        unlocked_backgrounds
+    )
+    _load_unlocked_items(
+        data.get("unlocked_music", []),
+        CosmeticCatalog.CATEGORY_MUSIC,
+        unlocked_music
     )
     var loaded_selected := String(data.get(
         "selected_body_color",
@@ -79,6 +93,10 @@ func _init(data: Dictionary = {}) -> void:
     ))
     if owns_item(CosmeticCatalog.CATEGORY_FOOTWEAR, loaded_selected):
         selected_footwear = loaded_selected
+    for category: String in [CosmeticCatalog.CATEGORY_BACKGROUND, CosmeticCatalog.CATEGORY_MUSIC]:
+        var saved_selection: Variant = data.get("selected_" + category)
+        if saved_selection is String:
+            equip_item(category, saved_selection)
 
 
 func _load_unlocked_items(
@@ -88,6 +106,8 @@ func _load_unlocked_items(
 ) -> void:
     if loaded_unlocked is Array:
         for raw_id in loaded_unlocked:
+            if not raw_id is String:
+                continue
             var item_id := String(raw_id)
             if CosmeticCatalog.has_item(category, item_id) and not destination.has(item_id):
                 destination.append(item_id)
@@ -123,6 +143,10 @@ func owns_item(category: String, item_id: String) -> bool:
             return unlocked_necklaces.has(item_id)
         CosmeticCatalog.CATEGORY_FOOTWEAR:
             return unlocked_footwear.has(item_id)
+        CosmeticCatalog.CATEGORY_BACKGROUND:
+            return unlocked_backgrounds.has(item_id)
+        CosmeticCatalog.CATEGORY_MUSIC:
+            return unlocked_music.has(item_id)
     return false
 
 
@@ -142,6 +166,10 @@ func equip_item(category: String, item_id: String) -> bool:
             selected_necklace = item_id
         CosmeticCatalog.CATEGORY_FOOTWEAR:
             selected_footwear = item_id
+        CosmeticCatalog.CATEGORY_BACKGROUND:
+            selected_background = item_id
+        CosmeticCatalog.CATEGORY_MUSIC:
+            selected_music = item_id
         _:
             return false
     return true
@@ -174,6 +202,10 @@ func purchase_and_equip_item(
             unlocked_necklaces.append(item_id)
         CosmeticCatalog.CATEGORY_FOOTWEAR:
             unlocked_footwear.append(item_id)
+        CosmeticCatalog.CATEGORY_BACKGROUND:
+            unlocked_backgrounds.append(item_id)
+        CosmeticCatalog.CATEGORY_MUSIC:
+            unlocked_music.append(item_id)
         _:
             return -1
     equip_item(category, item_id)
@@ -194,4 +226,8 @@ func to_dictionary() -> Dictionary:
         "selected_necklace": selected_necklace,
         "unlocked_footwear": unlocked_footwear.duplicate(),
         "selected_footwear": selected_footwear,
+        "unlocked_backgrounds": unlocked_backgrounds.duplicate(),
+        "selected_background": selected_background,
+        "unlocked_music": unlocked_music.duplicate(),
+        "selected_music": selected_music,
     }

@@ -29,6 +29,8 @@ $expectedScreens = @(
     "cosmetics_color",
     "cosmetics_buy",
     "cosmetics_hat",
+    "cosmetics_background",
+    "cosmetics_music",
     "trophy",
     "trophy_islands",
     "practice_setup",

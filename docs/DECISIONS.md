@@ -908,12 +908,14 @@ recorded on 2026-08-01.
 - Progress is therefore retroactive for free: an existing save already carries the experience, so
   the tiers a child has passed are granted the moment the save loads, like every other achievement.
 
-## 2026-08-05 — Collection achievements, one per cosmetic category
+## 2026-08-05 — Collection achievements for the original six categories
 
 - Six collection achievements, 50 coins each: body colors, belly colors, hats, glasses,
   necklaces and shoes. A collection completes when every *paid* item of its category is owned;
   the free default item of each category is not part of the count, so a fresh profile starts
   every collection at zero.
+- The background and music shop categories participate in the same coin ledger. Collection
+  achievements cover the six categories listed above.
 - `AchievementCatalog.COLLECTION_TARGETS` restates the paid item count per category rather than
   reading `CosmeticCatalog`, which lives in the app layer. The core stays free of app
   dependencies, and a state test pins the two lists together, so adding a cosmetic fails the

@@ -3,6 +3,58 @@ extends NumblopTestCase
 const TEST_PATH := "user://numblop_cosmetics_test.json"
 
 
+func test_themes_have_free_classic_defaults_and_imported_offline_assets() -> void:
+    var legacy := LocalCosmetics.new({"selected_body_color": "blue"})
+    equal(legacy.unlocked_backgrounds, ["background_classic"], "Classic background is free")
+    equal(legacy.unlocked_music, ["music_classic"], "Classic music is free")
+    equal(legacy.selected_background, "background_classic", "Legacy background selection")
+    equal(legacy.selected_music, "music_classic", "Legacy music selection")
+    var classic := CosmeticCatalog.item(CosmeticCatalog.CATEGORY_MUSIC, legacy.selected_music)
+    equal(classic["stream_path"], "res://audio/music/backround_music.ogg", "Original default track")
+    for category: String in [CosmeticCatalog.CATEGORY_BACKGROUND, CosmeticCatalog.CATEGORY_MUSIC]:
+        var items := CosmeticCatalog.items(category)
+        equal(items.size(), 5, "Classic and four paid choices in " + category)
+        for index in items.size():
+            var item := items[index]
+            equal(item["price"], 0 if index == 0 else 100, "Theme price")
+            if category == CosmeticCatalog.CATEGORY_MUSIC:
+                check(ResourceLoader.exists(String(item["stream_path"]), "AudioStream"), "Track")
+            else:
+                check(ResourceLoader.exists(String(item["texture_path"]), "Texture2D"), "Theme art")
+    var invalid := LocalCosmetics.new({
+        "unlocked_backgrounds": ["invalid", "background_forest"],
+        "selected_background": "background_winter",
+        "unlocked_music": {"music_winter": true},
+        "selected_music": "music_winter",
+    })
+    equal(invalid.unlocked_backgrounds, ["background_classic", "background_forest"], "Valid IDs")
+    equal(invalid.selected_background, "background_classic", "Unowned art falls back")
+    equal(invalid.selected_music, "music_classic", "Corrupt music inventory falls back")
+
+
+func test_theme_purchases_and_selections_survive_the_profile_round_trip() -> void:
+    var inventory := LocalCosmetics.new()
+    var background := CosmeticCatalog.CATEGORY_BACKGROUND
+    var music := CosmeticCatalog.CATEGORY_MUSIC
+    check(not inventory.equip_item(background, "background_sea"), "Locked art cannot equip")
+    equal(inventory.purchase_and_equip_item(music, "music_winter", 99), -1, "Insufficient coins")
+    equal(inventory.purchase_and_equip_item(background, "background_sea", 100), 100, "Buy art")
+    equal(inventory.purchase_and_equip_item(music, "music_winter", 100), 100, "Buy music")
+    equal(inventory.purchase_and_equip_item(music, "music_winter", 0), 0, "Owned music is free")
+    equal(CoinLedger.spent_coins(inventory), 200, "Both categories count toward spending")
+
+    _remove_test_file()
+    equal(SaveManager.save_game_state(
+        LearningProfile.new(), 0, 0, TEST_PATH, inventory.to_dictionary()
+    ), OK, "Save themes")
+    var loaded := LocalCosmetics.new(SaveManager.load_cosmetics(TEST_PATH))
+    equal(loaded.selected_background, "background_sea", "Background persists")
+    equal(loaded.selected_music, "music_winter", "Music persists independently")
+    check(loaded.equip_item(music, "music_classic"), "Return to classic at any time")
+    check(loaded.owns_item(music, "music_winter"), "Switching keeps the purchased track")
+    _remove_test_file()
+
+
 func test_body_color_catalog_has_one_free_and_five_paid_colors() -> void:
     var colors := CosmeticCatalog.body_colors()
     equal(colors.size(), 6, "Body-color choices include yellow")

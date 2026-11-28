@@ -56,6 +56,8 @@ play, so they stay open until after the internal test track.
 - ☑ Accuracy-linked coin/experience rewards replaced the provisional fixed reward.
 - ☑ Six cosmetic categories — body colour, belly colour, hats, glasses, necklaces, shoes — with
   persistent purchase/equip state, shader recolouring, and an Outfit entry point.
+- ☑ The Outfit shop also offers unlockable backgrounds and music with offline previews,
+  independent selections, and free Classic defaults.
 - ☑ Persistent cross-series correct-answer streaks and timestamped personal-record milestones.
 - ☑ Achievements across first round, streak, XP, collection, and island tiers, with one-time coin
   rewards and retroactive evaluation of existing saves.

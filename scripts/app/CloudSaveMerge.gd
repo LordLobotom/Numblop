@@ -24,6 +24,8 @@ const COSMETIC_UNLOCK_KEYS: Array[String] = [
     "unlocked_glasses",
     "unlocked_necklaces",
     "unlocked_footwear",
+    "unlocked_backgrounds",
+    "unlocked_music",
 ]
 const COSMETIC_SELECTION_KEYS: Array[String] = [
     "selected_body_color",
@@ -32,6 +34,8 @@ const COSMETIC_SELECTION_KEYS: Array[String] = [
     "selected_glasses",
     "selected_necklace",
     "selected_footwear",
+    "selected_background",
+    "selected_music",
 ]
 
 ## Fields that describe *this device* rather than the player, and so are never taken from the

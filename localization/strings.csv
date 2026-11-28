@@ -1,4 +1,12 @@
 keys,en,cs,sk,de,es,fi,fr,nb,pl,sv,pt_BR,pt_PT,it,da,nl,ja,ko,tr,vi,id,hu
+COSMETICS_TAB_BACKGROUNDS,Backgrounds,Pozadí,Pozadia,Hintergründe,Fondos,Taustat,Décors,Bakgrunner,Tła,Bakgrunder,Fundos,Fundos,Sfondi,Baggrunde,Achtergronden,背景,배경,Arka planlar,Hình nền,Latar,Cserehátterek
+COSMETICS_TAB_MUSIC,Music,Hudba,Hudba,Musik,Música,Musiikki,Musique,Musikk,Muzyka,Musik,Música,Música,Musica,Musik,Muziek,音楽,음악,Müzik,Nhạc,Musik,Zene
+COSMETICS_THEME_CLASSIC,Classic,Klasika,Klasika,Klassik,Clásico,Klassikko,Classique,Klassisk,Klasyka,Klassisk,Clássico,Clássico,Classico,Klassisk,Klassiek,クラシック,클래식,Klasik,Cổ điển,Klasik,Klasszikus
+COSMETICS_THEME_FOREST,Forest,Les,Les,Wald,Bosque,Metsä,Forêt,Skog,Las,Skog,Floresta,Floresta,Foresta,Skov,Bos,森,숲,Orman,Rừng,Hutan,Erdő
+COSMETICS_THEME_SEA,Sea,Moře,More,Meer,Mar,Meri,Mer,Hav,Morze,Hav,Mar,Mar,Mare,Hav,Zee,海,바다,Deniz,Biển,Laut,Tenger
+COSMETICS_THEME_SPACE,Space,Vesmír,Vesmír,Weltraum,Espacio,Avaruus,Espace,Verdensrom,Kosmos,Rymden,Espaço,Espaço,Spazio,Rummet,Ruimte,宇宙,우주,Uzay,Vũ trụ,Antariksa,Űr
+COSMETICS_THEME_WINTER,Winter,Zima,Zima,Winter,Invierno,Talvi,Hiver,Vinter,Zima,Vinter,Inverno,Inverno,Inverno,Vinter,Winter,冬,겨울,Kış,Mùa đông,Musim dingin,Tél
+COSMETICS_USE,Use,Použít,Použiť,Verwenden,Usar,Käytä,Utiliser,Bruk,Użyj,Använd,Usar,Usar,Usa,Brug,Gebruik,使う,사용,Kullan,Dùng,Gunakan,Használat
 COSMETICS_HAT_GRUMPY,Grumpy hat,Mrzutý klobouk,Mrzutý klobúk,Mürrischer Hut,Sombrero gruñón,Äreä hattu,Chapeau grognon,Gretten hatt,Zrzędliwy kapelusz,Grinig hatt,Chapéu rabugento,Chapéu rabugento,Cappello scontroso,Gnaven hat,Knorrige hoed,不機嫌な帽子,심술쟁이 모자,Huysuz şapka,Mũ cáu kỉnh,Topi pemarah,Morgós kalap
 COSMETICS_GLASSES_GRUMPY,Grumpy glasses,Mrzuté brýle,Mrzuté okuliare,Mürrische Brille,Gafas gruñonas,Äreät lasit,Lunettes grognonnes,Gretten brille,Zrzędliwe okulary,Griniga glasögon,Óculos rabugentos,Óculos rabugentos,Occhiali scontrosi,Gnavne briller,Knorrige bril,不機嫌なメガネ,심술쟁이 안경,Huysuz gözlük,Kính cáu kỉnh,Kacamata pemarah,Morgós szemüveg
 COSMETICS_NECKLACE_GRUMPY,Grumpy necklace,Mrzutý náhrdelník,Mrzutý náhrdelník,Mürrische Kette,Collar gruñón,Äreä kaulakoru,Collier grognon,Grettent halskjede,Zrzędliwy naszyjnik,Grinigt halsband,Colar rabugento,Colar rabugento,Collana scontrosa,Gnaven halskæde,Knorrige ketting,不機嫌なネックレス,심술쟁이 목걸이,Huysuz kolye,Vòng cổ cáu kỉnh,Kalung pemarah,Morgós nyaklánc

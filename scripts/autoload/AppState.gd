@@ -371,6 +371,8 @@ func cosmetics_state() -> Dictionary:
         "selected_glasses": cosmetics.selected_glasses,
         "selected_necklace": cosmetics.selected_necklace,
         "selected_footwear": cosmetics.selected_footwear,
+        "selected_background": cosmetics.selected_background,
+        "selected_music": cosmetics.selected_music,
         "colors": _cosmetic_items_state(
             CosmeticCatalog.CATEGORY_BODY_COLOR,
             cosmetics.selected_body_color
@@ -394,6 +396,14 @@ func cosmetics_state() -> Dictionary:
         "footwear": _cosmetic_items_state(
             CosmeticCatalog.CATEGORY_FOOTWEAR,
             cosmetics.selected_footwear
+        ),
+        "backgrounds": _cosmetic_items_state(
+            CosmeticCatalog.CATEGORY_BACKGROUND,
+            cosmetics.selected_background
+        ),
+        "music": _cosmetic_items_state(
+            CosmeticCatalog.CATEGORY_MUSIC,
+            cosmetics.selected_music
         ),
     }
 

@@ -15,7 +15,9 @@ extends RefCounted
 ## a migration is a no-op. That matters because an older build round-trips a newer save (see
 ## `SaveManager` unknown-field preservation) and stamps its own version on the way out.
 
-const CURRENT_VERSION := 11
+## Version 12 protects the new cosmetic ownership fields from older cloud clients.
+## LocalCosmetics handles missing fields with its normal defaults.
+const CURRENT_VERSION := 12
 
 ## The version that introduced the coin ledger, the monotonic write counter, and the cloud block.
 const LEDGER_VERSION := 10

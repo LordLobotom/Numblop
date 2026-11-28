@@ -25,6 +25,8 @@ func test_responsive_harness_covers_every_m1_screen_state() -> void:
         "cosmetics_color",
         "cosmetics_buy",
         "cosmetics_hat",
+        "cosmetics_background",
+        "cosmetics_music",
         "trophy",
         "trophy_islands",
         "practice_setup",

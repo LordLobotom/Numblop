@@ -5,14 +5,24 @@ const LOCK_TEXTURE: Texture2D = preload("res://ui/icon/icon_lock.png")
 const DEFAULT_CARD_SIZE := 58.0
 const LOCKED_ART_MODULATE := Color(1.0, 1.0, 1.0, 0.62)
 const PREVIEW_RING_COLOR := Color(0.31, 0.77, 0.12, 1.0)
+const RECORD_TEXTURES := {
+    "music_classic": preload("res://ui/cosmetics/music/music_classic.png"),
+    "music_forest": preload("res://ui/cosmetics/music/music_forest.png"),
+    "music_sea": preload("res://ui/cosmetics/music/music_sea.png"),
+    "music_space": preload("res://ui/cosmetics/music/music_space.png"),
+    "music_winter": preload("res://ui/cosmetics/music/music_winter.png"),
+}
 
 var card_size := DEFAULT_CARD_SIZE
+var caption := ""
 var item_id := ""
 var item_texture: Texture2D
 var display_region := Rect2()
 var locked := false
 var selected := false
 var previewed := false
+var auditioning := false
+var _is_music := false
 
 
 func _ready() -> void:
@@ -20,13 +30,32 @@ func _ready() -> void:
     focus_mode = Control.FOCUS_ALL
     mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
     custom_minimum_size = Vector2(card_size, card_size)
+    if not caption.is_empty():
+        var label := Label.new()
+        label.text = caption
+        label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        label.add_theme_font_size_override("font_size", 14)
+        label.add_theme_color_override("font_color", Color(0.19, 0.34, 0.24))
+        add_child(label)
+        label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+        label.offset_left = 6
+        label.offset_right = -6
+        label.offset_top = -25
+        label.offset_bottom = -3
 
 
 func configure(item: Dictionary, is_locked: bool, is_selected: bool) -> void:
     item_id = String(item["id"])
-    var texture_path := String(item.get("texture_path", ""))
-    item_texture = load(texture_path) as Texture2D if not texture_path.is_empty() else null
-    display_region = item.get("display_region", Rect2()) as Rect2
+    _is_music = item.has("stream_path")
+    if _is_music:
+        item_texture = RECORD_TEXTURES.get(item_id, RECORD_TEXTURES["music_classic"])
+        display_region = Rect2(Vector2.ZERO, item_texture.get_size())
+    else:
+        var texture_path := String(item.get("texture_path", ""))
+        item_texture = load(texture_path) as Texture2D if not texture_path.is_empty() else null
+        display_region = item.get("display_region", Rect2()) as Rect2
     locked = is_locked
     selected = is_selected
     queue_redraw()
@@ -37,6 +66,12 @@ func set_previewed(is_previewed: bool) -> void:
         return
     previewed = is_previewed
     queue_redraw()
+
+
+func set_auditioning(is_auditioning: bool) -> void:
+    if auditioning != is_auditioning:
+        auditioning = is_auditioning
+        queue_redraw()
 
 
 func _draw() -> void:
@@ -52,27 +87,48 @@ func _draw() -> void:
 
     if item_texture != null and display_region.size.length_squared() > 0.0:
         var art_inset := card_rect.size.x * 0.09
-        var content_rect := _fit_region(display_region.size, card_rect.grow(-art_inset))
+        var art_bounds := card_rect.grow(-art_inset)
+        if not caption.is_empty():
+            art_bounds.size.y -= 17.0
+        var content_rect := _fit_region(display_region.size, art_bounds)
         draw_texture_rect_region(
             item_texture,
             content_rect,
             display_region,
-            LOCKED_ART_MODULATE if locked else Color.WHITE
+            LOCKED_ART_MODULATE if locked and not _is_music else Color.WHITE
         )
     else:
         _draw_none_mark(card_rect.get_center())
 
+    if _is_music and not selected:
+        _draw_transport(card_rect.position + Vector2(card_rect.size.x * 0.75, 58.0))
     if previewed:
         _draw_preview_ring(card_rect, corner_radius)
 
     var badge_inset := maxf(13.0, card_rect.size.x * 0.15)
     if selected:
-        _draw_check(card_rect.end - Vector2(badge_inset, badge_inset))
+        var check_center := card_rect.end - Vector2(badge_inset, badge_inset)
+        if not caption.is_empty():
+            check_center.y = card_rect.position.y + badge_inset
+        _draw_check(check_center)
     elif locked:
         _draw_lock_badge(Vector2(
             card_rect.end.x - badge_inset,
             card_rect.position.y + badge_inset
         ))
+
+
+func _draw_transport(center: Vector2) -> void:
+    draw_circle(center, 10.0, Color.WHITE, true, -1.0, true)
+    draw_circle(center, 8.4, Color("#234837"), true, -1.0, true)
+    if auditioning:
+        draw_rect(Rect2(center - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color.WHITE)
+    else:
+        draw_colored_polygon(PackedVector2Array([
+            center + Vector2(-2.5, -4.0),
+            center + Vector2(4.0, 0.0),
+            center + Vector2(-2.5, 4.0),
+        ]), Color.WHITE)
 
 
 func _fit_region(source_size: Vector2, bounds: Rect2) -> Rect2:
