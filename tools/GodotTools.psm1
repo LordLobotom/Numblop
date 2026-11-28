@@ -98,29 +98,46 @@ function Initialize-NumblopProject {
         [Parameter(Mandatory)] [string]$RepoRoot
     )
 
-    $translationOutputs = @(
-        (Join-Path $RepoRoot "localization\strings.en.translation"),
-        (Join-Path $RepoRoot "localization\strings.cs.translation"),
-        (Join-Path $RepoRoot "localization\strings.hu.translation")
+    $projectFile = Join-Path $RepoRoot "project.godot"
+    $translationSetting = Select-String -LiteralPath $projectFile -Pattern '^locale/translations=' |
+        Select-Object -First 1
+    if ($null -eq $translationSetting) {
+        throw "Could not read locale/translations from $projectFile."
+    }
+    $translationPaths = @([regex]::Matches($translationSetting.Line, '"res://([^"\r\n]+\.translation)"') |
+        ForEach-Object { $_.Groups[1].Value })
+    if ($translationPaths.Count -eq 0) {
+        throw "No translation resources are configured in $projectFile."
+    }
+    $bootstrapErrors = @(
+        foreach ($path in $translationPaths) {
+            if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot $path) -PathType Leaf)) {
+                $resource = [regex]::Escape("res://$path")
+                "^ERROR: Cannot open file '$resource'\.$"
+                "^ERROR: Failed loading resource: $resource\.$"
+            }
+        }
+        # The editor can serialize the Play Games autoload as a UID before a clean checkout
+        # has its UID cache. The first scan registers it, and the second import must resolve it.
+        if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot ".godot\uid_cache.bin") -PathType Leaf)) {
+            $autoload = Select-String -LiteralPath $projectFile -Pattern '^GodotPlayGameServices="\*(uid://[a-z0-9]+)"$'
+            if ($null -ne $autoload) {
+                $uid = [regex]::Escape($autoload.Matches[0].Groups[1].Value)
+                '^ERROR: Unrecognized UID: "' + $uid + '"\.$'
+            }
+        }
     )
-    $missingTranslations = @($translationOutputs | Where-Object { -not (Test-Path -LiteralPath $_) })
-    if ($missingTranslations.Count -gt 0) {
-        Invoke-NumblopGodot -Godot $Godot -Arguments @(
-            "--headless", "--path", $RepoRoot, "--import"
-        ) -AllowedErrorPatterns @(
-            "Cannot open file 'res://localization/strings\.(en|cs|hu)\.translation'",
-            "Failed loading resource: res://localization/strings\.(en|cs|hu)\.translation"
-        )
-        foreach ($path in $translationOutputs) {
-            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+    $importArguments = @("--headless", "--path", $RepoRoot, "--import")
+    if ($bootstrapErrors.Count -gt 0) {
+        Invoke-NumblopGodot -Godot $Godot -Arguments $importArguments -AllowedErrorPatterns $bootstrapErrors
+        foreach ($path in $translationPaths) {
+            if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot $path) -PathType Leaf)) {
                 throw "Godot did not generate translation resource: $path"
             }
         }
     }
 
-    Invoke-NumblopGodot -Godot $Godot -Arguments @(
-        "--headless", "--path", $RepoRoot, "--import"
-    )
+    Invoke-NumblopGodot -Godot $Godot -Arguments $importArguments
 }
 
 function Resolve-NumblopJarsigner {

@@ -66,6 +66,33 @@ Outputs are `build/Numblop.exe` (+ PCK), `build/Numblop-debug.apk`, and `build/w
 are ignored. The debug APK uses Godot's local debug keystore and must never be uploaded as a store
 release.
 
+The Windows and Web commands import resources normally and export with Godot's recovery mode.
+This keeps the Android editor plugin from writing Gradle files during desktop and Web exports.
+
+### Android package size
+
+The November 2026 audit built the same version (`0.5.4`, code `26`) before and after the asset
+changes. Sizes below use decimal MB. The baseline was commit `cc08699`.
+
+| Artifact | Before | After |
+| --- | ---: | ---: |
+| ARM64 debug APK | 123.5 MB | 112.0 MB |
+| Unsigned release AAB with both ARM ABIs | 95.3 MB | 83.8 MB |
+| Estimated Play download for an ARM64 device | 69.6 MB | 58.2 MB |
+
+The download estimate comes from `bundletool get-size total` for an ARM64 device on SDK 36 with
+420 dpi and English. The fonts retain their full character coverage, and the import limits preserve
+the original settings and wordmark artwork in the repository. Both reductions apply to every
+platform. All five music tracks ship in the package for offline playback.
+
+The Godot native libraries still account for 76.2 MB of the standalone debug APK. Measure any
+further engine savings with a custom Android release template for the 2D game, keeping the advanced
+text server for localization and both release ABIs for split delivery. Compare estimated download
+and installed size separately. Compressed native libraries shrink the APK file but need extraction
+to disk on installation. [Godot build size guide](https://docs.godotengine.org/en/4.6/engine_details/development/compiling/optimizing_for_size.html),
+[Android native library packaging](https://developer.android.com/guide/practices/page-sizes),
+[Android bundletool](https://developer.android.com/tools/bundletool).
+
 ## Web export and smoke test
 
 Install the two threadless Godot 4.6.2 Web templates if they are not already present, export, and
@@ -139,7 +166,7 @@ Godot 4.6.2 ships a Gradle build template pinned to compile SDK 35 and Android G
 8.6.1, so a target of 36 would fail the build. `tools/patch-android-template.ps1` raises
 `compileSdk`/`targetSdk`/`minSdk` in `android/build/config.gradle` and sets
 `android.suppressUnsupportedCompileSdk` in `android/build/gradle.properties`. It is idempotent
-and `tools/export.ps1 -Target android-release` runs it automatically on every export, because
+and `tools/export.ps1` runs it automatically on every Android export, because
 `android/` is ignored and Godot overwrites it whenever the template is reinstalled. Build tools
 `35.0.1` stay as shipped; AGP 8.6.1 builds compile SDK 36 with them.
 
@@ -250,9 +277,9 @@ $env:GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD = "<secret>"
 powershell -ExecutionPolicy Bypass -File tools/export.ps1 -Target android-release
 ```
 
-The output is `build/Numblop.aab`. `tools/export.ps1` asks Godot to install the project-local
-Gradle build template when needed. Generated `android/build/` content is ignored until a future
-task intentionally customizes and versions it. For scripted release exports, the helper disables
+The output is `build/Numblop.aab`. `tools/export.ps1` installs the project-local Gradle build
+template from the matching Godot export template ZIP when needed. Generated `android/build/`
+content is ignored. For scripted release exports, the helper disables
 Gradle's background daemon to avoid a Windows redirected-output handle deadlock; interactive
 Godot and Gradle settings are not changed.
 

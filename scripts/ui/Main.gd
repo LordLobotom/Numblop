@@ -93,7 +93,7 @@ func _ready() -> void:
     EventBus.cosmetics_changed.connect(_apply_theme_choices)
     music_player.finished.connect(_on_music_finished)
     _apply_theme_choices(AppState.cosmetics_state())
-    if not OS.has_feature("web") and not music_player.playing:
+    if _can_play_music() and not music_player.playing:
         music_player.play()
     if not OS.has_feature("mobile") and DisplayServer.get_name() != "headless":
         call_deferred("_center_desktop_window")
@@ -485,6 +485,10 @@ func _apply_music_choice() -> void:
 
 
 func _can_play_music() -> bool:
+    # A headless run has no audio output. Starting music in it also hits Godot's
+    # AudioStreamPlayer shutdown leak when the smoke test quits during playback.
+    if DisplayServer.get_name() == "headless":
+        return false
     return not OS.has_feature("web") or _web_audio_unlocked or _web_audio_unlock_pending
 
 

@@ -190,14 +190,14 @@ play. Scenes never write saves.
 `SaveManager._write_atomically()`:
 
 1. writes the full JSON to `profile.json.tmp` and closes it;
-2. renames the existing `profile.json` to `profile.json.bak`, replacing any previous backup;
+2. renames a readable `profile.json` to `profile.json.bak`, replacing the previous backup;
 3. renames `profile.json.tmp` over `profile.json`.
 
 Both renames replace atomically on every platform Godot targets. `FileAccess.WRITE` truncates on
 open, so writing in place would mean a process killed mid-write leaves a half file that parses as
 nothing and loads as a brand-new profile — this sequence removes that window. A crash between steps
 2 and 3 leaves the previous save under the backup name, which is exactly what loading falls through
-to.
+to. When the primary is missing or corrupt, the valid backup stays available through the write.
 
 Failing to refresh the backup is a warning, not a failure: losing the safety net is not a reason to
 lose the save.

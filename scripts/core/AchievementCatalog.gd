@@ -39,8 +39,15 @@ const ISLAND_ID_PREFIX := "island_"
 const ISLAND_REWARD_COINS := 50
 const ISLAND_MASTERY_TARGET := 100
 
+## Keep the authored catalog private. The public dictionaries can be edited by callers.
+static var _catalog: Array[Dictionary] = _build_definitions()
+
 
 static func definitions() -> Array[Dictionary]:
+    return _catalog.duplicate(true)
+
+
+static func _build_definitions() -> Array[Dictionary]:
     var catalog: Array[Dictionary] = []
     catalog.append({
         "id": FIRST_STEPS_ID,
@@ -119,18 +126,22 @@ static func island_id(table_value: int) -> String:
 
 
 static func has_achievement(achievement_id: String) -> bool:
-    return not definition(achievement_id).is_empty()
+    return not _find_definition(achievement_id).is_empty()
 
 
 static func definition(achievement_id: String) -> Dictionary:
-    for entry in definitions():
+    return _find_definition(achievement_id).duplicate(true)
+
+
+static func _find_definition(achievement_id: String) -> Dictionary:
+    for entry in _catalog:
         if String(entry["id"]) == achievement_id:
             return entry
     return {}
 
 
 static func reward_coins(achievement_id: String) -> int:
-    var entry := definition(achievement_id)
+    var entry := _find_definition(achievement_id)
     return int(entry.get("reward_coins", 0))
 
 
@@ -145,8 +156,8 @@ static func evaluate(profile: LearningProfile, statistics: Dictionary) -> Array[
     var best_streak := maxi(0, int(statistics.get("best_streak", 0)))
     var experience := maxi(0, int(statistics.get("experience", 0)))
     var owned_cosmetics: Dictionary = statistics.get("owned_cosmetics", {})
-    var evaluated: Array[Dictionary] = []
-    for entry in definitions():
+    var evaluated := definitions()
+    for entry in evaluated:
         var target := int(entry["target"])
         var progress := 0
         match String(entry["kind"]):
@@ -163,7 +174,6 @@ static func evaluate(profile: LearningProfile, statistics: Dictionary) -> Array[
         progress = clampi(progress, 0, target)
         entry["progress"] = progress
         entry["completed"] = progress >= target
-        evaluated.append(entry)
     return evaluated
 
 

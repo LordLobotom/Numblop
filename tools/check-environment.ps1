@@ -6,15 +6,15 @@ $ErrorActionPreference = "Stop"
 
 Import-Module (Join-Path $PSScriptRoot "GodotTools.psm1") -Force
 $godot = Resolve-NumblopGodot -GodotPath $GodotPath
-$javaRoot = [Environment]::GetEnvironmentVariable("JAVA_HOME", "User")
-$androidRoot = [Environment]::GetEnvironmentVariable("ANDROID_HOME", "User")
+$javaRoot = $env:JAVA_HOME
+$androidRoot = $env:ANDROID_HOME
 $templateRoot = Join-Path $env:APPDATA "Godot\export_templates\4.6.2.stable"
 
 if ([string]::IsNullOrWhiteSpace($javaRoot)) {
-    throw "JAVA_HOME is not configured as a user environment variable."
+    throw "JAVA_HOME is not set in this process."
 }
 if ([string]::IsNullOrWhiteSpace($androidRoot)) {
-    throw "ANDROID_HOME is not configured as a user environment variable."
+    throw "ANDROID_HOME is not set in this process."
 }
 
 $required = @(
@@ -23,6 +23,7 @@ $required = @(
     (Join-Path $androidRoot "platform-tools\adb.exe"),
     (Join-Path $androidRoot "build-tools\35.0.1\apksigner.bat"),
     (Join-Path $androidRoot "platforms\android-35\android.jar"),
+    (Join-Path $androidRoot "platforms\android-36\android.jar"),
     (Join-Path $androidRoot "ndk\28.1.13356709"),
     (Join-Path $androidRoot "cmake\3.10.2.4988404"),
     (Join-Path $templateRoot "android_debug.apk"),

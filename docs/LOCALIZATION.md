@@ -53,6 +53,13 @@ both directions and rejects orphan columns.
 - Check text expansion, wrapping, and touch sizes at 390 × 844. German, Finnish, Portuguese, and
   Vietnamese tend to expand most; Japanese and Korean need valid line-break opportunities.
 
+The Noto Sans fallback files are static instances of the default axes of the original variable fonts
+from commit `a7a3a9f`. They retain the full character maps for localized text and player nicknames.
+For a font update, use `fonttools varLib.instancer` with `--static` and each source font's default axis
+values, then compare the output's Unicode character map and default metrics with the source. For the
+current fonts those values are `wght=400 wdth=100` for Latin and `wght=100` for Japanese and Korean.
+The OFL license files remain with the fonts in `ui/fonts/`.
+
 ## The Czech mastery bands
 
 The four mastery bands carry deliberate Czech wording that describes the child's own experience

@@ -95,6 +95,9 @@ func test_recovering_from_the_backup_survives_the_next_save() -> void:
         TEST_PATH
     )
     equal(SaveManager.load_progress(TEST_PATH)["coins"], 210, "The rescue is now the real save")
+    # If the new primary disappears or is damaged, the last readable copy must still be there.
+    DirAccess.remove_absolute(TEST_PATH)
+    equal(SaveManager.load_progress(TEST_PATH)["coins"], 210, "The readable backup survives")
     _remove_test_file()
 
 

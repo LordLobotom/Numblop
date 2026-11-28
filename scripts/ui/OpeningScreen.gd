@@ -40,7 +40,7 @@ func _ready() -> void:
     continue_button.pressed.connect(_on_continue_pressed)
     _refresh_selection()
     _refresh_text()
-    _play_opening()
+    get_tree().process_frame.connect(_play_opening, CONNECT_ONE_SHOT)
 
 
 ## The flag a given locale is chosen with, or null. Generated nodes carry no unique name, so
@@ -134,7 +134,6 @@ func _force_opening_locale() -> void:
 
 
 func _play_opening() -> void:
-    await get_tree().process_frame
     if _intro_skipped:
         return
     logo.pivot_offset = logo.size / 2.0
@@ -143,32 +142,24 @@ func _play_opening() -> void:
     _intro_tween.tween_property(logo, "modulate", Color.WHITE, 0.4)
     _intro_tween.tween_property(logo, "scale", Vector2(1.06, 1.06), 0.65) \
         .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-    await _intro_tween.finished
-    if _intro_skipped:
-        return
-
-    _intro_tween = create_tween()
-    _intro_tween.tween_property(logo, "scale", Vector2.ONE, 0.2) \
+    _intro_tween.chain().tween_property(logo, "scale", Vector2.ONE, 0.2) \
         .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-    await _intro_tween.finished
-    if _intro_skipped:
-        return
+    _intro_tween.chain().tween_callback(_on_logo_settled)
 
-    _start_loading_pulse()
+
+func _on_logo_settled() -> void:
     if SettingsManager.locale_preference == FIRST_LAUNCH_LOCALE:
         _show_language_choices()
         return
 
-    await get_tree().create_timer(0.55).timeout
-    if _intro_skipped:
-        return
-    _finish_opening()
+    _start_loading_pulse()
+    _intro_tween = create_tween()
+    _intro_tween.tween_interval(0.55)
+    _intro_tween.tween_callback(_finish_opening)
 
 
 ## Lands straight on the finished chooser, with the logo settled and the panel up. The responsive
-## captures need the same pixels every run, and the intro is a chain of tweens and a timer -- one
-## slow frame and the shot catches a half-faded logo. Killing the tween also strands `_play_opening`
-## on an `await` that will never resolve, which is what keeps the auto-finish from firing.
+## captures use this to bypass the intro timing and show the same pixels every run.
 func reveal_language_choices_now() -> void:
     _intro_skipped = true
     if _intro_tween != null and _intro_tween.is_valid():
@@ -251,7 +242,10 @@ func _finish_opening() -> void:
     var fade := create_tween()
     fade.tween_property(self, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.3) \
         .set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-    await fade.finished
+    fade.tween_callback(_complete_opening)
+
+
+func _complete_opening() -> void:
     _opening_locale_forced = false
     SettingsManager.apply_locale()
     opening_finished.emit()

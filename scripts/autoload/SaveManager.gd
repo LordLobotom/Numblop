@@ -87,7 +87,8 @@ func save_game_state(
     minimum_save_counter: int = 0,
     incoming_unknown_fields: Dictionary = {}
 ) -> Error:
-    var existing := _load_state_dictionary(path)
+    var primary := _read_state_file(path)
+    var existing := _migrate_with_backup(path, primary)
     var cosmetics_to_save := cosmetics
     if cosmetics_to_save.is_empty():
         cosmetics_to_save = _cosmetics_from_state(existing)
@@ -149,7 +150,7 @@ func save_game_state(
     var cloud_to_save: Dictionary = cloud if cloud is Dictionary else _cloud_from_state(existing)
     data["cloud"] = LocalCloudSync.new(cloud_to_save).to_dictionary()
 
-    var write_error := _write_atomically(path, JSON.stringify(data, "  "))
+    var write_error := _write_atomically(path, JSON.stringify(data, "  "), not primary.is_empty())
     if write_error != OK:
         return write_error
     EventBus.profile_saved.emit()
@@ -199,7 +200,10 @@ func load_state(path: String = PROFILE_PATH) -> Dictionary:
 func write_premerge_copy(data: Dictionary, path: String = PROFILE_PATH) -> Error:
     if data.is_empty():
         return ERR_INVALID_DATA
-    return _write_atomically(path + PREMERGE_SUFFIX, JSON.stringify(data, "  "))
+    var copy_path := path + PREMERGE_SUFFIX
+    return _write_atomically(
+        copy_path, JSON.stringify(data, "  "), not _read_state_file(copy_path).is_empty()
+    )
 
 
 func clear_premerge_copy(path: String = PROFILE_PATH) -> void:
@@ -212,11 +216,9 @@ func clear_premerge_copy(path: String = PROFILE_PATH) -> void:
 ##
 ## `FileAccess.WRITE` truncates on open, so writing in place means a process killed mid-write
 ## leaves a half file that parses as nothing and loads as a brand-new profile. Instead: write the
-## whole thing beside the target, move the current save to the backup name, then move the new file
-## into place. Both moves replace atomically, so at no point is there a moment with no readable
-## save -- a crash between them leaves the previous save under the backup name, which is exactly
-## what `_load_state_dictionary` falls through to.
-func _write_atomically(path: String, text: String) -> Error:
+## whole thing beside the target, back up a readable primary, then move the new file into place.
+## If recovery used the backup, keep it available until the new primary is committed.
+func _write_atomically(path: String, text: String, primary_is_readable: bool) -> Error:
     var temp_path := path + TEMP_SUFFIX
     var file := FileAccess.open(temp_path, FileAccess.WRITE)
     if file == null:
@@ -230,7 +232,7 @@ func _write_atomically(path: String, text: String) -> Error:
         _delete_if_exists(temp_path)
         return store_error
 
-    if FileAccess.file_exists(path):
+    if primary_is_readable:
         var backup_error := DirAccess.rename_absolute(path, path + BACKUP_SUFFIX)
         if backup_error != OK:
             # Losing the safety net is not a reason to lose the save; the commit below still
@@ -373,9 +375,12 @@ func _now() -> int:
 ## A missing primary with a readable backup is the crash-between-renames case from
 ## `_write_atomically`, and is recovered the same way a corrupt one is.
 func _load_state_dictionary(path: String) -> Dictionary:
-    var data := _read_state_file(path)
-    if not data.is_empty():
-        return SaveMigration.migrate(data)
+    return _migrate_with_backup(path, _read_state_file(path))
+
+
+func _migrate_with_backup(path: String, primary: Dictionary) -> Dictionary:
+    if not primary.is_empty():
+        return SaveMigration.migrate(primary)
     var backup := _read_state_file(path + BACKUP_SUFFIX)
     if not backup.is_empty():
         recovered_loads += 1

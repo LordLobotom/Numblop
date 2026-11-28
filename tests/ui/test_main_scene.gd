@@ -1087,6 +1087,12 @@ func test_settings_screen_has_language_audio_mute_and_safe_exit_controls() -> vo
         check(toggle.custom_minimum_size.y >= 48.0, "%s touch target" % toggle_name)
         check(toggle.icon_on != null and toggle.icon_off != null, "%s has both faces" % toggle_name)
         check(toggle.icon_on != toggle.icon_off, "%s looks different when off" % toggle_name)
+        for texture in [toggle.icon_on, toggle.icon_off]:
+            if texture != null:
+                check(
+                    maxi(texture.get_width(), texture.get_height()) <= 256,
+                    "%s uses a 256 px or smaller runtime icon" % toggle_name
+                )
     check(scene.get_node("%SoundCaption") is Label, "Sound tile is captioned")
     check(scene.get_node("%HapticsCaption") is Label, "Vibration tile is captioned")
     # The three tiles are one row of equals, and the tallest caption decides the row height. Centred
@@ -1721,7 +1727,7 @@ func test_cjk_fallbacks_use_explicit_bold_rendering() -> void:
         return
     for index in [1, 2]:
         var cjk_font := font.fallbacks[index] as FontVariation
-        check(cjk_font != null, "CJK fallback %d is a variable font" % index)
+        check(cjk_font != null, "CJK fallback %d uses a font variation for emboldening" % index)
         if cjk_font != null:
             check(
                 is_equal_approx(cjk_font.variation_embolden, 0.8),
@@ -1748,6 +1754,10 @@ func test_opening_screen_uses_wordmark_and_touch_ready_language_choices() -> voi
             logo.texture.resource_path,
             "res://ui/branding/numblop_wordmark.png",
             "Opening wordmark path"
+        )
+        check(
+            maxi(logo.texture.get_width(), logo.texture.get_height()) <= 1024,
+            "Opening wordmark uses a 1024 px or smaller runtime texture"
         )
     # The fixed five-column grid avoids an HFlowContainer retaining a transient one-item-per-row
     # minimum height after the selected-language label changes.
@@ -1863,6 +1873,34 @@ func test_selected_opening_layout_stays_inside_a_phone_subviewport() -> void:
     viewport.queue_free()
     await tree.process_frame
     TranslationServer.set_locale("en")
+
+
+func test_opening_finishes_the_intro_for_first_launch_and_returning_players() -> void:
+    var packed: PackedScene = load("res://scenes/screens/OpeningScreen.tscn")
+    var tree := Engine.get_main_loop() as SceneTree
+    var previous_preference := SettingsManager.locale_preference
+    var previous_locale := TranslationServer.get_locale()
+
+    SettingsManager.locale_preference = OpeningScreen.FIRST_LAUNCH_LOCALE
+    var first_launch: OpeningScreen = packed.instantiate()
+    tree.root.add_child(first_launch)
+    await tree.process_frame
+    first_launch._intro_tween.custom_step(1.0)
+    check(first_launch.language_panel.visible, "First launch opens the language chooser")
+    first_launch.free()
+
+    SettingsManager.locale_preference = "cs"
+    var returning_launch: OpeningScreen = packed.instantiate()
+    tree.root.add_child(returning_launch)
+    await tree.process_frame
+    returning_launch._intro_tween.custom_step(1.0)
+    check(not returning_launch.language_panel.visible, "Returning players skip the chooser")
+    returning_launch._intro_tween.custom_step(0.6)
+    await tree.create_timer(0.4).timeout
+    check(not is_instance_valid(returning_launch), "Returning players exit the opening screen")
+
+    SettingsManager.locale_preference = previous_preference
+    TranslationServer.set_locale(previous_locale)
 
 
 func test_every_shipped_language_has_a_flag_and_a_registered_catalog() -> void:

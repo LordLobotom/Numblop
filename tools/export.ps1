@@ -33,15 +33,26 @@ Initialize-NumblopProject -Godot $godot -RepoRoot $repoRoot
 $presetsPath = Join-Path $repoRoot "export_presets.cfg"
 
 function Initialize-NumblopAndroidGradle {
-    $androidBuildScript = Join-Path $repoRoot "android\build\build.gradle"
-    if (-not (Test-Path -LiteralPath $androidBuildScript -PathType Leaf)) {
-        Invoke-NumblopGodot -Godot $godot -Arguments @(
-            "--headless", "--editor", "--path", $repoRoot,
-            "--install-android-build-template", "--quit-after", "30"
-        ) -TimeoutSeconds 300
-        if (-not (Test-Path -LiteralPath $androidBuildScript -PathType Leaf)) {
-            throw "Godot did not install the Android Gradle build template."
+    $androidRoot = Join-Path $repoRoot "android"
+    $gradleRoot = Join-Path $androidRoot "build"
+    $versionPath = Join-Path $androidRoot ".build_version"
+    if (-not (Test-Path -LiteralPath $versionPath -PathType Leaf) -or
+        -not (Test-Path -LiteralPath (Join-Path $gradleRoot "build.gradle") -PathType Leaf)) {
+        # Godot only installs via its CLI as part of a full export. Unpack the stock template
+        # first so the SDK patch is in place before Gradle runs.
+        $version = & $godot --version
+        if ($LASTEXITCODE -ne 0 -or $version -notmatch '^(\d+\.\d+(?:\.\d+)?\.[^.\s]+)\.') {
+            throw "Could not determine the Godot export template version."
         }
+        $templateVersion = $Matches[1]
+        $sourceZip = Join-Path $env:APPDATA "Godot\export_templates\$templateVersion\android_source.zip"
+        if (-not (Test-Path -LiteralPath $sourceZip -PathType Leaf)) {
+            throw "Install the Godot $templateVersion export templates, then retry. Missing $sourceZip."
+        }
+        New-Item -ItemType Directory -Path $gradleRoot -Force | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $gradleRoot ".gdignore"), "")
+        Expand-Archive -LiteralPath $sourceZip -DestinationPath $gradleRoot -Force
+        [System.IO.File]::WriteAllText($versionPath, "$templateVersion`n")
     }
 
     # Re-applied on every export: the template is git-ignored and Godot may
@@ -85,11 +96,13 @@ function Disable-NumblopReleaseSigning {
 
 $unsignReleasePreset = $false
 $clearKeystoreEnvironment = $false
+# Import normally above. For desktop and Web export, recovery mode keeps the Android editor
+# plugin from running its export hook, which writes into a Gradle-only directory.
+$nonAndroidArguments = @("--headless", "--recovery-mode", "--path", $repoRoot)
 
 switch ($Target) {
     "windows" {
-        $arguments = @(
-            "--headless", "--path", $repoRoot,
+        $arguments = $nonAndroidArguments + @(
             "--export-release", "Windows Desktop", (Join-Path $buildRoot "Numblop.exe")
         )
     }
@@ -198,8 +211,7 @@ switch ($Target) {
             Remove-Item -LiteralPath $resolvedWebRoot -Recurse -Force
         }
         New-Item -ItemType Directory -Path $webRoot -Force | Out-Null
-        $arguments = @(
-            "--headless", "--path", $repoRoot,
+        $arguments = $nonAndroidArguments + @(
             "--export-release", "Web", (Join-Path $webRoot "index.html")
         )
     }
@@ -207,6 +219,7 @@ switch ($Target) {
 
 $previousGradleOptions = [Environment]::GetEnvironmentVariable("GRADLE_OPTS", "Process")
 $originalPresets = $null
+$previousReleaseEnvironment = @{}
 try {
     # Applies to every Android target, not just release: the debug preset builds through Gradle too
     # now that the Play Games plugin has to be linked, and it hits the same Windows
@@ -218,6 +231,16 @@ try {
         [Environment]::SetEnvironmentVariable("GRADLE_OPTS", $scriptedGradleOptions, "Process")
     }
     if ($unsignReleasePreset) {
+        # Godot validates the release keystore settings even when package/signed is false.
+        # Hide inherited credentials so a partial signing setup cannot block an unsigned export.
+        foreach ($name in @(
+            "GODOT_ANDROID_KEYSTORE_RELEASE_PATH",
+            "GODOT_ANDROID_KEYSTORE_RELEASE_USER",
+            "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD"
+        )) {
+            $previousReleaseEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, "Process")
+            [Environment]::SetEnvironmentVariable($name, $null, "Process")
+        }
         $originalPresets = [System.IO.File]::ReadAllText($presetsPath)
         [System.IO.File]::WriteAllText($presetsPath, (Disable-NumblopReleaseSigning -Text $originalPresets))
         Write-Host "Android Release preset temporarily set to package/signed=false."
@@ -231,6 +254,9 @@ try {
 }
 finally {
     [Environment]::SetEnvironmentVariable("GRADLE_OPTS", $previousGradleOptions, "Process")
+    foreach ($name in $previousReleaseEnvironment.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $previousReleaseEnvironment[$name], "Process")
+    }
     if ($clearKeystoreEnvironment) {
         [Environment]::SetEnvironmentVariable(
             "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD", $null, "Process"

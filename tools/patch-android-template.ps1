@@ -76,7 +76,10 @@ else {
     Write-Host "$suppressLine already set in $propertiesPath."
 }
 
-$sdkRoot = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+$sdkRoot = $env:ANDROID_HOME
+if ([string]::IsNullOrWhiteSpace($sdkRoot)) {
+    $sdkRoot = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+}
 $platformDir = Join-Path $sdkRoot "platforms\android-$CompileSdk"
 if (-not (Test-Path -LiteralPath $platformDir -PathType Container)) {
     Write-Warning "Android SDK Platform $CompileSdk is missing at $platformDir. Install it with: sdkmanager `"platforms;android-$CompileSdk`" (see docs/RELEASES.md)."

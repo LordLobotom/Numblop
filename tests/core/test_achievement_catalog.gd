@@ -1,5 +1,20 @@
 extends NumblopTestCase
 
+
+func test_returned_achievement_data_does_not_modify_the_catalog() -> void:
+    var achievement_id := AchievementCatalog.streak_id(10)
+    var definition := AchievementCatalog.definition(achievement_id)
+    definition["reward_coins"] = 999
+    var args: Dictionary = definition["format_args"]
+    args["count"] = 999
+    var evaluated := AchievementCatalog.evaluate(LearningProfile.new(), {"best_streak": 10})
+    for entry in evaluated:
+        if entry["id"] == achievement_id:
+            entry["format_args"]["count"] = 99
+            break
+    equal(AchievementCatalog.reward_coins(achievement_id), 10, "Reward is unchanged")
+    equal(AchievementCatalog.definition(achievement_id)["format_args"]["count"], 10, "Target is unchanged")
+
 func test_catalog_lists_first_steps_streaks_xp_tiers_and_one_island_per_table() -> void:
     var definitions := AchievementCatalog.definitions()
     equal(

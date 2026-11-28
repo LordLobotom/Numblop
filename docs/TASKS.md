@@ -69,6 +69,12 @@ files it owned. These release and M5 items remain open:
   verification.
 - `B48 DONE` Follow held mouse and touch input with repeating themed bursts on scenery and over
   Numblop. Owns: background effect, Home scene and input routing, and gesture tests.
+- `D32 DONE` Audit Android package size and verify fresh builds. Ship static Noto fallback fonts
+  and smaller runtime settings and wordmark textures, keep font licenses in builds, and repair
+  clean-checkout import, Android template setup, and unsigned bundle export. Fix recovery writes
+  that could replace a readable backup with a corrupt primary, reduce repeated achievement catalog
+  construction, and make the opening animation safe to interrupt. See `docs/RELEASES.md` for
+  measured APK, AAB, and estimated Play download sizes.
 
 - `B32 DONE` Ship dedicated achievement artwork at 192 px in `TrophyScreen` and 512 px RGBA8 for
   Play Console, with the 1254 px originals kept out of git and out of every export. Adds 1.76 MB to

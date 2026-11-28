@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://4yo4e4y1b7h1"
-path="res://.godot/imported/NotoSansJP-Variable.ttf-d5d1c47fc664ba50f9ad2b6487229fdd.fontdata"
+uid="uid://dqvcr377haxye"
+path="res://.godot/imported/NotoSans-Static.ttf-f9bd4cc720ca0cbbb163543cbcaee617.fontdata"
 
 [deps]
 
-source_file="res://ui/fonts/NotoSansJP-Variable.ttf"
-dest_files=["res://.godot/imported/NotoSansJP-Variable.ttf-d5d1c47fc664ba50f9ad2b6487229fdd.fontdata"]
+source_file="res://ui/fonts/NotoSans-Static.ttf"
+dest_files=["res://.godot/imported/NotoSans-Static.ttf-f9bd4cc720ca0cbbb163543cbcaee617.fontdata"]
 
 [params]
 
