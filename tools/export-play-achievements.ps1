@@ -1,11 +1,11 @@
 [CmdletBinding()]
 param([string]$GodotPath = "")
 
-# Builds the ZIP that Play Console imports to create all 25 achievements at once.
+# Builds the Play Console ZIP for the mapped achievements.
 #
 # The three CSVs are generated from `AchievementCatalog` and `localization/strings.csv`, so the
 # names and descriptions in Console are the ones the game shows, in all shipped languages. Re-run this
-# whenever an achievement is added or a string is reworded, then re-import.
+# to prepare new entries or check how the generated rows compare with Console.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -21,7 +21,7 @@ Initialize-NumblopProject -Godot $godot -RepoRoot $repoRoot
 if (Test-Path $stageRoot) { Remove-Item $stageRoot -Recurse -Force }
 
 Invoke-NumblopGodot -Godot $godot -Arguments @(
-    "--path", $repoRoot,
+    "--headless", "--path", $repoRoot,
     "res://tests/smoke/ExportPlayAchievements.tscn"
 ) -ExpectedMarker "NUMBLOP_PLAY_ACHIEVEMENTS_OK" -TimeoutSeconds 180
 

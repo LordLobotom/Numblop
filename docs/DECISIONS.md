@@ -88,6 +88,8 @@
   the rounded cream tile. `tools/resize-achievement-icons.ps1` cuts the inscribed circle at full
   resolution and only then downscales, so the rim is antialiased by the resample rather than left
   stair-stepped.
+- The November 2026 replacements provide their own transparency. The resize tool now preserves
+  the supplied alpha channel and scales the full square to keep the complete badge silhouette.
 - Both sets are RGBA8. For Play Console that is a requirement, not a preference: it accepts a
   512×512 JPEG or a **32-bit** PNG, and 32-bit means RGBA8, so ffmpeg's `-pix_fmt rgba` is load
   bearing — an opaque source would otherwise encode as 24-bit and be rejected.
@@ -908,7 +910,15 @@ recorded on 2026-08-01.
 - Progress is therefore retroactive for free: an existing save already carries the experience, so
   the tiers a child has passed are granted the moment the save loads, like every other achievement.
 
-## 2026-11-28 — Collection goals follow the shop catalog
+## 2026-11-28 — Collection targets match the original Play Games definitions
+
+- The original six collections use the paid item counts from the first Play Games archive.
+  Body colors, glasses, necklaces, and shoes require five each. Belly colors and hats require six.
+  Backgrounds and Music each require four locally and use standard Play Games unlocks.
+- Adding shop items leaves all eight targets fixed. Local descriptions show the goal, and saved
+  grants preserve previously earned trophies and their one-time rewards.
+
+## 2026-11-28 — Collection goals follow the shop catalog (superseded)
 
 - `AppAchievementCatalog` counts the current paid items in each shop category and passes the
   totals to the pure core. Collection descriptions say what to collect. The progress bar shows
@@ -920,7 +930,7 @@ recorded on 2026-08-01.
 
 ## 2026-08-05 — Collection achievements for the original six categories
 
-The 2026-11-28 decision above supersedes the category list and fixed targets in this entry.
+The fixed-target decision above extends these collections to Backgrounds and Music.
 
 - Six collection achievements, 50 coins each: body colors, belly colors, hats, glasses,
   necklaces and shoes. A collection completes when every *paid* item of its category is owned;

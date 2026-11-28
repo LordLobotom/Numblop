@@ -14,8 +14,15 @@ extends RefCounted
 ## `tests/state/test_play_games_catalog.gd` fails if `AchievementCatalog` grows an achievement this
 ## table does not know or explicitly mark as local, so omissions are deliberate.
 
-## Both collections work offline while dedicated artwork and Play Console IDs are pending.
-const LOCAL_ONLY_IDS: Array[String] = ["collection_background", "collection_music"]
+## Achievements deliberately excluded from Play Games.
+const LOCAL_ONLY_IDS: Array[String] = []
+
+## Console achievement type is independent of the local completion target.
+const STANDARD_ACHIEVEMENT_IDS: Array[String] = [
+    "first_steps",
+    "collection_background",
+    "collection_music",
+]
 
 ## Numblop achievement id -> Play Console achievement id.
 ##
@@ -39,6 +46,8 @@ const ACHIEVEMENT_IDS: Dictionary = {
     "collection_glasses": "CgkIuuOoyNMdEAIQCg",
     "collection_necklace": "CgkIuuOoyNMdEAIQDw",
     "collection_footwear": "CgkIuuOoyNMdEAIQGA",
+    "collection_background": "CgkIuuOoyNMdEAIQGg",
+    "collection_music": "CgkIuuOoyNMdEAIQGw",
     "island_2": "CgkIuuOoyNMdEAIQAQ",
     "island_3": "CgkIuuOoyNMdEAIQFw",
     "island_4": "CgkIuuOoyNMdEAIQDQ",
@@ -61,3 +70,7 @@ static func achievement_id(local_id: String) -> String:
 
 static func has_achievement(local_id: String) -> bool:
     return not achievement_id(local_id).is_empty()
+
+
+static func is_standard(local_id: String) -> bool:
+    return STANDARD_ACHIEVEMENT_IDS.has(local_id)

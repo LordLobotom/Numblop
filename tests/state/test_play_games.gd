@@ -655,26 +655,32 @@ func test_signing_in_backfills_everything_earned_offline() -> void:
     # The case that matters most: a child who played for months with no account, then signs in
     # once. Everything they already earned has to arrive, not just what happens next.
     var state := _install_fake_plugin(true, false, true)
+    var background_target := int(AchievementCatalog.definition("collection_background")["target"])
+    var music_target := int(AchievementCatalog.definition("collection_music")["target"])
+    var music := {"owned": music_target - 1}
     PlayGames.achievements_state_callable = func() -> Dictionary:
         return {"achievements": [
             {"id": "first_steps", "target": 1, "progress": 1, "completed": true},
             {"id": "streak_50", "target": 50, "progress": 37, "completed": false},
             {"id": "island_2", "target": 10, "progress": 10, "completed": true},
+            {
+                "id": "collection_background", "target": background_target,
+                "progress": background_target, "completed": true,
+            },
+            {
+                "id": "collection_music", "target": music_target,
+                "progress": music["owned"], "completed": music["owned"] >= music_target,
+            },
         ]}
 
     PlayGames._on_user_authenticated(true)
     var achievements: FakeAchievementsClient = state["achievements"]
-    # `first_steps` is the only achievement in the catalog with a target of one, so it is the only
-    # one Console holds as a standard achievement and the only one `unlock()` can finish. Play
-    # completes the other twenty-four when their steps reach the target and ignores `unlock()` on
-    # them entirely -- sending it would silently drop everything a child earned offline.
-    equal(achievements.unlocked.size(), 1, "Only the one-step achievement is unlocked outright")
     equal(
-        achievements.unlocked[0],
-        PlayGamesCatalog.achievement_id("first_steps"),
-        "Unlocked by its Play id, not its local one"
+        achievements.unlocked,
+        [PlayGamesCatalog.achievement_id("first_steps"), "CgkIuuOoyNMdEAIQGg"],
+        "Only the earned standard achievements unlock on sign-in"
     )
-    equal(achievements.steps.size(), 2, "The finished tier reports steps like the unfinished one")
+    equal(achievements.steps.size(), 2, "Only incremental achievements report steps")
     equal(
         achievements.steps[0],
         [PlayGamesCatalog.achievement_id("streak_50"), 37],
@@ -685,10 +691,13 @@ func test_signing_in_backfills_everything_earned_offline() -> void:
         [PlayGamesCatalog.achievement_id("island_2"), 10],
         "And a finished one arrives at its full target, which is what completes it"
     )
+    music["owned"] = music_target
+    EventBus.achievements_unlocked.emit([])
+    equal(achievements.unlocked.back(), "CgkIuuOoyNMdEAIQGw", "Music completion unlocks by Play ID")
 
     PlayGames.publish_achievements()
-    equal(achievements.steps.size(), 2, "A backfilled achievement is not resent for the launch")
-    equal(achievements.unlocked.size(), 1, "Nor is the unlocked one")
+    equal(achievements.steps.size(), 2, "Music sends no steps and backfilled steps are sent once")
+    equal(achievements.unlocked.size(), 3, "Each earned standard achievement unlocks once")
 
     _remove_fake_plugin(state)
 

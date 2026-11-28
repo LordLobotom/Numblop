@@ -447,7 +447,7 @@ func purchase_cosmetic(category: String, item_id: String) -> bool:
     cosmetics = updated_cosmetics
     EventBus.progress_changed.emit(progress.coins, progress.experience, progress.level())
     _emit_cosmetics_changed()
-    # Buying the last paid item of a category completes its collection achievement. The coins are
+    # Reaching the category's paid item target completes its collection achievement. The coins are
     # banked here; the unlock itself is announced with the next finished round like every other.
     sync_achievements()
     return true

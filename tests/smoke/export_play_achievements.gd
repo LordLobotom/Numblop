@@ -2,7 +2,7 @@ extends Node
 
 ## Writes the Play Console bulk-achievement import from the game's own catalog.
 ##
-## Console offers a ZIP import instead of typing 25 achievements into a web form for every locale.
+## Console offers a ZIP import with achievement metadata, translations, and icons.
 ## The names, descriptions and step targets in that ZIP must be the ones the game actually shows,
 ## so they are read from `AchievementCatalog` and `localization/strings.csv` rather than retyped:
 ## anything retyped drifts the first time a string is reworded.
@@ -78,6 +78,8 @@ const POINTS: Dictionary = {
     "collection_glasses": 40,
     "collection_necklace": 40,
     "collection_footwear": 40,
+    "collection_background": 40,
+    "collection_music": 40,
     "island_2": 25,
     "island_3": 30,
     "island_4": 35,
@@ -129,9 +131,7 @@ static func console_definitions() -> Array[Dictionary]:
 
 ## `Name,Description,Incremental Value,Steps Needed,Initial State,Points,List Order`, no header row.
 ##
-## Everything except the first round is incremental: Play draws a progress bar for those, and the
-## game already knows the absolute progress to push. `List Order` follows the catalog, so the
-## Console list reads in the same order as the Trophies screen.
+## Achievement type matches Play Games. `List Order` follows the Trophies screen.
 func _metadata_rows(definitions: Array[Dictionary], names: Dictionary) -> Array[String]:
     _set_locale(DEFAULT_LOCALE)
     var rows: Array[String] = []
@@ -139,7 +139,7 @@ func _metadata_rows(definitions: Array[Dictionary], names: Dictionary) -> Array[
     for entry in definitions:
         var achievement_id := String(entry["id"])
         var target := int(entry["target"])
-        var incremental := target > 1
+        var incremental := not PlayGamesCatalog.is_standard(achievement_id)
         rows.append(_row([
             names[achievement_id],
             _text(String(entry["description_key"]), entry.get("format_args", {})),

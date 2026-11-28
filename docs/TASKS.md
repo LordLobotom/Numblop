@@ -52,8 +52,17 @@ files it owned. These release and M5 items remain open:
   the Backgrounds preview. Verified input routing, rendered effects, and bundled sprites.
   Owns: background effect assets, scenes, UI, and gesture tests.
 - `B46 DONE` Derive all eight local collection goals from the shop, preserve earned trophies,
-  and localize count-free descriptions. Background and music medallions and Play IDs are pending.
+  and localize count-free descriptions. A12 supersedes the dynamic goals.
   Owns: achievement catalog, achievement presentation contracts, localization, and tests.
+- `B47 DONE` Replace all 27 achievement icons with the supplied artwork, including Backgrounds
+  and Music. Generate transparent 192 px app textures and 512 px Play Console PNGs.
+  Owns: achievement artwork, resize tool, Trophy Screen asset tests, and release asset documentation.
+- `C28 DONE` Map the Backgrounds and Music collections to their supplied Play Games IDs and verify
+  sign-in backfill and the 27-achievement Console archive. Owns: Play Games catalog, backfill test,
+  Console metadata, and release asset documentation.
+- `A12 DONE` Restore the original fixed collection counts and localize the required quantities.
+  Match the existing Console types, including standard unlocks for Backgrounds and Music.
+  Owns: achievement targets and types, localized descriptions, tests, and Console export metadata.
 - `D31 DONE` Bump the Halloween-cosmetics build to public version `0.5.4` / Play code `26`,
   produce the signed release AAB, and verify its signature, manifest, ABIs, permissions, and
   packaged resources. Owns: version/export configuration, release documentation, and artifact
@@ -69,7 +78,7 @@ files it owned. These release and M5 items remain open:
   it stays inside the one autoload and a failed call costs a player nothing. Owns:
   `scripts/autoload/PlayGamesCatalog.gd`, `scripts/autoload/PlayGames.gd`,
   `tests/state/test_play_games.gd`, `tests/state/test_play_games_catalog.gd`.
-  Remaining: verify on hardware that the 25 achievements actually unlock in the Play Games app.
+  Remaining: verify on hardware that the achievements unlock in the Play Games app.
 - `D27 DONE` Generate the Play Console bulk-achievement import (three CSVs plus icons) from the
   catalog and the ten-language string table, with the Play point budget checked in the suite. The
   ZIP is built on demand into git-ignored `artifacts/`. Owns:

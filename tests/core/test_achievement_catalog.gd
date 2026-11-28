@@ -1,17 +1,14 @@
 extends NumblopTestCase
 
-const COLLECTION_FIXTURE := {"hat": 3, "glasses": 2}
-
-
 func test_catalog_lists_first_steps_streaks_xp_tiers_and_one_island_per_table() -> void:
-    var definitions := AchievementCatalog.definitions(COLLECTION_FIXTURE)
+    var definitions := AchievementCatalog.definitions()
     equal(
         definitions.size(),
         (
             1
             + AchievementCatalog.STREAK_TARGETS.size()
             + AchievementCatalog.EXPERIENCE_TARGETS.size()
-            + COLLECTION_FIXTURE.size()
+            + AchievementCatalog.COLLECTION_TARGETS.size()
             + LearningRules.TABLES.size()
         ),
         "Catalog size"
@@ -28,7 +25,7 @@ func test_catalog_lists_first_steps_streaks_xp_tiers_and_one_island_per_table() 
         contains(ids, AchievementCatalog.streak_id(target), "Streak %d achievement" % target)
     for target in AchievementCatalog.EXPERIENCE_TARGETS:
         contains(ids, AchievementCatalog.experience_id(target), "XP %d achievement" % target)
-    for category in COLLECTION_FIXTURE:
+    for category in AchievementCatalog.COLLECTION_TARGETS:
         contains(
             ids,
             AchievementCatalog.collection_id(String(category)),
@@ -53,11 +50,9 @@ func test_reward_values_match_the_agreed_coin_amounts() -> void:
             50,
             "XP %d pays 50 coins" % target
         )
-    for category in COLLECTION_FIXTURE:
+    for category in AchievementCatalog.COLLECTION_TARGETS:
         equal(
-            AchievementCatalog.reward_coins(
-                AchievementCatalog.collection_id(String(category)), COLLECTION_FIXTURE
-            ),
+            AchievementCatalog.reward_coins(AchievementCatalog.collection_id(String(category))),
             50,
             "%s collection pays 50 coins" % category
         )
@@ -118,8 +113,8 @@ func test_experience_tiers_track_the_lifetime_correct_answer_count() -> void:
     )
 
 
-func test_a_collection_completes_only_when_every_paid_item_is_owned() -> void:
-    var hat_target := int(COLLECTION_FIXTURE["hat"])
+func test_a_collection_completes_at_its_fixed_paid_item_target() -> void:
+    var hat_target := int(AchievementCatalog.COLLECTION_TARGETS["hat"])
     var evaluated := _evaluate(LearningProfile.new(), 4, 0, 0, {"hat": hat_target - 1})
     equal(int(evaluated["collection_hat"]["target"]), hat_target, "Hat collection target")
     equal(int(evaluated["collection_hat"]["progress"]), hat_target - 1, "One hat missing")
@@ -127,19 +122,14 @@ func test_a_collection_completes_only_when_every_paid_item_is_owned() -> void:
     check(not bool(evaluated["collection_glasses"]["completed"]), "Other collections stay open")
 
     evaluated = _evaluate(LearningProfile.new(), 4, 0, 0, {"hat": hat_target})
-    check(bool(evaluated["collection_hat"]["completed"]), "Every hat owned completes it")
-    var expanded := AchievementCatalog.evaluate(
-        LearningProfile.new(), {"owned_cosmetics": {"hat": hat_target}}, {"hat": hat_target + 1}
-    )
-    for entry in expanded:
-        if entry["id"] == "collection_hat":
-            equal(entry["target"], hat_target + 1, "The goal follows the supplied catalog size")
-            check(not bool(entry["completed"]), "A new item extends an unfinished collection")
+    check(bool(evaluated["collection_hat"]["completed"]), "The fixed number of hats completes it")
+    evaluated = _evaluate(LearningProfile.new(), 4, 0, 0, {"hat": hat_target + 2})
+    equal(evaluated["collection_hat"]["progress"], hat_target, "Extra hats leave progress at the goal")
 
 
 func test_a_profile_without_purchases_starts_every_collection_at_zero() -> void:
     var evaluated := _evaluate(LearningProfile.new(), 0, 0)
-    for category in COLLECTION_FIXTURE:
+    for category in AchievementCatalog.COLLECTION_TARGETS:
         var entry: Dictionary = evaluated[AchievementCatalog.collection_id(String(category))]
         equal(int(entry["progress"]), 0, "%s starts empty" % category)
         check(not bool(entry["completed"]), "%s is not completed" % category)
@@ -158,6 +148,6 @@ func _evaluate(
         "best_streak": best_streak,
         "experience": experience,
         "owned_cosmetics": owned_cosmetics,
-    }, COLLECTION_FIXTURE):
+    }):
         by_id[String(entry["id"])] = entry
     return by_id

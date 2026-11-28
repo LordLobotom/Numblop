@@ -110,20 +110,21 @@ func test_a_fresh_save_reports_no_finished_rounds() -> void:
     _remove_test_file()
 
 
-func test_collection_targets_match_the_paid_items_in_the_cosmetics_catalog() -> void:
+func test_fixed_collection_targets_are_reachable_from_paid_shop_items() -> void:
     var entries := _achievement_entries()
     for category in CosmeticCatalog.CATEGORIES:
-        var paid_ids: Array[String] = []
+        var paid_count := 0
         for item in CosmeticCatalog.items(category):
             if int(item["price"]) > 0:
-                paid_ids.append(String(item["id"]))
+                paid_count += 1
         var achievement_id := AchievementCatalog.collection_id(category)
         check(entries.has(achievement_id), "%s has a collection" % category)
         var entry: Dictionary = entries.get(achievement_id, {})
-        equal(entry.get("target"), paid_ids.size(), "%s goal counts only paid items" % category)
+        var target := int(entry.get("target", 0))
+        check(target > 0 and target <= paid_count, "%s has enough paid items to earn it" % category)
         equal(entry.get("progress"), 0, "%s starts empty" % category)
-        var state := _achievement_entries([], {category: paid_ids.size()})
-        check(state[achievement_id]["completed"], "%s completes at the current goal" % category)
+        var state := _achievement_entries([], {category: target})
+        check(state[achievement_id]["completed"], "%s completes at its fixed goal" % category)
 
 
 func test_granted_achievements_stay_earned_when_live_progress_is_lower() -> void:

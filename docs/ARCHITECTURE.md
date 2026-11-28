@@ -53,9 +53,9 @@ tools/                  Repeatable QA, capture, device, and export commands
 - `PracticeQuestion` is immutable-by-convention session data: fact, mode, choices, answer.
 - `SessionResult` records the round: per-answer audit records, correctness counts, and the per-fact
   mastery gains the end-of-round page presents.
-- `AchievementCatalog` defines and evaluates achievements from a profile, supplied statistics,
-  and supplied collection targets. `AppAchievementCatalog` derives those targets from the shop's
-  paid items and projects existing grants as earned. The core stays independent of the app.
+- `AchievementCatalog` defines fixed collection targets and evaluates achievements from a profile
+  and supplied statistics. `AppAchievementCatalog` projects existing grants as earned. The core
+  stays independent of the app.
 - `DotVisualization` solves the domino-dot decomposition and layout for the wrong-answer correction
   for all 80 facts.
 

@@ -173,15 +173,14 @@ even if the underlying statistic later drops.
 | First steps | 1 completed round | 100 |
 | Streak | 10 / 20 / 50 / 100 / 500 / 1000 correct answers in a row | `min(target, 50)` |
 | Experience | 500 / 1000 / 5000 / 10000 XP | 50 each |
-| Collection | every paid item in one shop category | 50 each |
+| Collection | 5 body colors, 6 belly colors, 6 hats, 5 pairs of glasses, 5 necklaces, 5 pairs of shoes, 4 backgrounds, or 4 music tracks | 50 each |
 | Island | all 10 facts of one table at mastery 100 | 50 each |
 
 Notes that keep the numbers honest:
 
 - A streak counts the moment it is reached; it does not have to be ended by a mistake first.
-- Collection goals follow the current paid items in each category, including Backgrounds and Music.
-  Free defaults leave progress at zero. The final purchase pays immediately and the celebration
-  appears on the next end-of-round page. An earned trophy stays earned as the shop grows.
+- Collection goals stay fixed as the shop grows and count only paid unlocks. Reaching a goal pays
+  immediately. The celebration appears on the next end-of-round page, and the trophy stays earned.
 - Island achievements need full saturation at 100, which is stricter than the 9-of-10-at-80 gate that
   unlocks the next island.
 - An existing save is evaluated retroactively on load: everything already earned is granted at once,

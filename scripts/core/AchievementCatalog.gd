@@ -23,13 +23,24 @@ const EXPERIENCE_ID_PREFIX := "experience_"
 const EXPERIENCE_REWARD_COINS := 50
 const COLLECTION_ID_PREFIX := "collection_"
 const COLLECTION_REWARD_COINS := 50
+## Fixed counts of paid items, in shop tab order. The original collection goals match the
+## first Play Games archive. Adding a shop item does not raise an achievement's target.
+const COLLECTION_TARGETS: Dictionary = {
+    "body_color": 5,
+    "belly_color": 6,
+    "hat": 6,
+    "glasses": 5,
+    "necklace": 5,
+    "footwear": 5,
+    "background": 4,
+    "music": 4,
+}
 const ISLAND_ID_PREFIX := "island_"
 const ISLAND_REWARD_COINS := 50
 const ISLAND_MASTERY_TARGET := 100
 
 
-## The app supplies current paid item counts in shop order.
-static func definitions(collection_targets: Dictionary = {}) -> Array[Dictionary]:
+static func definitions() -> Array[Dictionary]:
     var catalog: Array[Dictionary] = []
     catalog.append({
         "id": FIRST_STEPS_ID,
@@ -63,18 +74,16 @@ static func definitions(collection_targets: Dictionary = {}) -> Array[Dictionary
             "target": target,
             "reward_coins": EXPERIENCE_REWARD_COINS,
         })
-    for category in collection_targets:
+    for category in COLLECTION_TARGETS:
         var category_name := String(category)
-        var owned_target := int(collection_targets[category])
-        if owned_target <= 0:
-            continue
+        var owned_target := int(COLLECTION_TARGETS[category])
         catalog.append({
             "id": collection_id(category_name),
             "kind": KIND_COLLECTION,
             "category": category_name,
             "title_key": "ACHIEVEMENT_COLLECTION_%s_TITLE" % category_name.to_upper(),
             "description_key": "ACHIEVEMENT_COLLECTION_%s_DESC" % category_name.to_upper(),
-            "format_args": {},
+            "format_args": {"count": owned_target},
             "table": 0,
             "target": owned_target,
             "reward_coins": COLLECTION_REWARD_COINS,
@@ -109,19 +118,19 @@ static func island_id(table_value: int) -> String:
     return "%s%d" % [ISLAND_ID_PREFIX, table_value]
 
 
-static func has_achievement(achievement_id: String, collection_targets: Dictionary = {}) -> bool:
-    return not definition(achievement_id, collection_targets).is_empty()
+static func has_achievement(achievement_id: String) -> bool:
+    return not definition(achievement_id).is_empty()
 
 
-static func definition(achievement_id: String, collection_targets: Dictionary = {}) -> Dictionary:
-    for entry in definitions(collection_targets):
+static func definition(achievement_id: String) -> Dictionary:
+    for entry in definitions():
         if String(entry["id"]) == achievement_id:
             return entry
     return {}
 
 
-static func reward_coins(achievement_id: String, collection_targets: Dictionary = {}) -> int:
-    var entry := definition(achievement_id, collection_targets)
+static func reward_coins(achievement_id: String) -> int:
+    var entry := definition(achievement_id)
     return int(entry.get("reward_coins", 0))
 
 
@@ -131,17 +140,13 @@ static func reward_coins(achievement_id: String, collection_targets: Dictionary 
 ## `owned_cosmetics` map of category to purchased item count; mastery is read from `profile` so
 ## island achievements stay in sync with the learning core.
 ## Experience equals the lifetime count of correctly answered questions.
-static func evaluate(
-    profile: LearningProfile,
-    statistics: Dictionary,
-    collection_targets: Dictionary = {}
-) -> Array[Dictionary]:
+static func evaluate(profile: LearningProfile, statistics: Dictionary) -> Array[Dictionary]:
     var completed_sessions := maxi(0, int(statistics.get("completed_sessions", 0)))
     var best_streak := maxi(0, int(statistics.get("best_streak", 0)))
     var experience := maxi(0, int(statistics.get("experience", 0)))
     var owned_cosmetics: Dictionary = statistics.get("owned_cosmetics", {})
     var evaluated: Array[Dictionary] = []
-    for entry in definitions(collection_targets):
+    for entry in definitions():
         var target := int(entry["target"])
         var progress := 0
         match String(entry["kind"]):

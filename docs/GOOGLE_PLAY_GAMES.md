@@ -648,7 +648,7 @@ says that progress remains safe on the device.
 **P3 — Achievements. ☑ implemented, pending hardware verification.**
 Local stays truth; Play is a mirror that is only ever written to.
 
-- `scripts/autoload/PlayGamesCatalog.gd` holds the 25 opaque Console ids. It sits beside
+- `scripts/autoload/PlayGamesCatalog.gd` holds the 27 opaque Console IDs. It sits beside
   `PlayGames.gd` rather than with the other catalogs because everything under `scripts/app/` is
   forbidden from naming Play. `tests/state/test_play_games_catalog.gd` fails if the achievement
   catalog grows an entry the table does not know — without it a new achievement would silently
@@ -656,19 +656,15 @@ Local stays truth; Play is a mirror that is only ever written to.
 - **Completion is sent the moment an achievement finishes, mid-round included.** Unlike a snapshot
   merge this reads nothing back and touches no local state, so there is nothing for it to disturb
   and no reason to make a child wait for the round to end.
-- **How completion is sent depends on the Console type, and getting it wrong is silent.** Only
-  `first_steps` has `target == 1`, so it is the only standard achievement and the only one
-  `unlock()` finishes. The other twenty-four are incremental — Console is imported that way from
-  `incremental := target > 1` — and Play **ignores `unlock()` on an incremental achievement**; it
-  completes only when its steps reach the target. Shipped builds up to `0.4.6` sent `unlock()` for
-  every completed achievement, so a child who had earned tiers offline saw exactly one of them
-  appear on sign-in. A finished achievement is now published as its full absolute step count, and
-  the once-per-launch record marks both the unlock and the step value so the in-progress path can
-  never follow it with a lower number.
+- **The Console type determines how completion is sent.** First Steps, Backgrounds, and Music
+  are standard achievements. Numblop calls `unlock()` once their local goals are met. The other
+  24 achievements are incremental and complete when their absolute steps reach the Console target.
+  The original six collections keep the step counts from the first Play Games archive even as the
+  shop grows.
 - **Steps are absolute, never deltas**, refreshed on `EventBus.session_ended` and on sign-in. Play
   keeps the higher value, so a local mastery dip or a reinstall that has not merged yet cannot move
-  a Play progress bar backwards. Per-answer pushes were rejected: 25 calls per tap is not worth the
-  precision on a child's device.
+  a Play progress bar backwards. Publishing at round end keeps network calls independent of how
+  many answers a child submits.
 - **Sign-in backfills everything.** A child may have played offline for months before an account
   ever exists, and all of it has to arrive on the first sign-in. Achievements do not need the
   snapshot clients, so the backfill does not wait on the cloud-save handshake.
@@ -680,22 +676,20 @@ Local stays truth; Play is a mirror that is only ever written to.
   `reload_profile_callable`, which is what keeps the state provider swappable in tests and keeps
   `AppState` itself unaware that Play exists.
 
-Artwork is already drawn for all 25, one file per `AchievementCatalog` id, in two sizes:
+All 27 achievements have Play Games IDs and artwork in two sizes.
 
 | Where | Size | Purpose |
 |---|---|---|
-| `store/achievements/<id>.png` | 512×512 RGBA8 | uploaded in Play Console; never ships in the app |
-| `ui/achievements/<id>.png` | 192×192 RGBA8 | the `TrophyScreen` tile, 1.76 MB in the build |
+| `store/achievements/<id>.png` | 512×512 RGBA8 | uploaded in Play Console |
+| `ui/achievements/<id>.png` | 192×192 RGBA8 | the `TrophyScreen` tile |
 
-Console icons must be a 512×512 JPEG or a **32-bit** PNG — 32-bit meaning RGBA8, so a 24-bit file
-is rejected. `tools/resize-achievement-icons.ps1` regenerates both sets from the full-size
-originals and forces the pixel format; the originals live in `input/`, which is git-ignored and
-excluded from every export preset. `store/` carries a `.gdignore`, so the Console set is invisible
-to Godot and costs the build nothing.
+Console icons must be a 512×512 JPEG or a **32-bit** PNG. `tools/resize-achievement-icons.ps1`
+regenerates both sets from `input/achievements/` and preserves the supplied PNG alpha channel.
+Every export preset excludes `input/` and `store/`. The `store/` directory also carries a `.gdignore`.
 
-**Creating the 25 entries in Console** is a ZIP import rather than 250 form fields.
-`tools/export-play-achievements.ps1` writes `artifacts/play-achievements.zip` containing the three
-CSVs Console expects — no header rows, unquoted, comma-separated — plus the 25 icons:
+**The Play Console creation archive** covers all 27 entries.
+`tools/export-play-achievements.ps1` writes `artifacts/play-achievements.zip` containing 27 icons
+and the three headerless CSVs:
 
 | File | Columns |
 |---|---|
@@ -703,27 +697,26 @@ CSVs Console expects — no header rows, unquoted, comma-separated — plus the 
 | `AchievementsLocalizations.csv` | Name, Localized name, Localized description, Locale |
 | `AchievementsIconsMappings.csv` | Name, icon filename |
 
-The export reads names and descriptions from `strings.csv` and step targets from
-`AppAchievementCatalog`. English goes in the metadata file and the other twenty languages go in
-the localization file. The two local-only theme collections are excluded while their Console IDs
-and artwork are pending. Compare the existing Console targets with the generated values after the
-shop changes, since generating an export does not update the published definitions.
+The export reads names and descriptions from `strings.csv`, types from `PlayGamesCatalog`, and
+incremental targets from `AppAchievementCatalog`. English goes in the metadata file and the other
+twenty languages go in the localization file. Backgrounds and Music each require four local
+unlocks. Both export as standard achievements with an empty Steps Needed field.
 
 **Locale codes come from the game's own language list in Play Games Services, not from the language
 tag.** A row naming a locale the game is not configured for rejects the entire import, and Console
-reports it by listing all 25 achievements rather than naming the locale — so the failure says
+reports it by listing the achievements rather than naming the locale — so the failure says
 nothing about where it is. Two of the nine break the `xx-YY` pattern: **Slovak is bare `sk`** and
 Norwegian is `no-NO`. `CONSOLE_LOCALES` in `tests/smoke/export_play_achievements.gd` mirrors the
 configured list and the suite fails on a code that is not in it; update both together if a language
 is added to the game in Console. Play points are the one editorial table — `POINTS` in
-`tests/smoke/export_play_achievements.gd` — spending 1075 of the 2000 a game may ever use, which
-leaves 925 for achievements added with later content. Everything is `Revealed`: nothing here is a
+`tests/smoke/export_play_achievements.gd` — spending 1155 of the 2000 a game may ever use, which
+leaves 845 for achievements added with later content. Everything is `Revealed`: nothing here is a
 spoiler. `tests/smoke/test_play_achievements_export.gd` fails if an achievement is added without a
 point value, if the budget is exceeded, or if any string in any language grows a comma.
 
-Regenerate and re-import after adding an achievement or rewording a string. Note that Console's own
-upload dialog spells the third file `AchievementsIconsMappings.csv` while Google's help page spells
-it `AchievementsIconMappings.csv`; the dialog wins, but rename it if an import is rejected.
+Regenerate the archive when preparing new Console entries or checking existing metadata. Console's
+upload dialog spells the third file `AchievementsIconsMappings.csv`. If the dialog rejects that
+filename, try the help page spelling `AchievementsIconMappings.csv`.
 
 **P4 — Leaderboards. ☐**
 Total XP and best streak, gamer-tag identity, submissions on round end and sign-in. Last on purpose:

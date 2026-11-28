@@ -285,8 +285,8 @@ microphone, or contacts permission. Success prints `NUMBLOP_AAB_VERIFY_OK`.
 6. Store listing, screenshots, content rating, data-safety answers, Families/target-audience answers,
    and privacy text match the Play Games build. The policy and declarations are updated before the
    first networking build reaches any Play track.
-7. Play Console assets in `store/` are current: `icon_512.png`, `feature_graphic_1024x500.png`,
-   `screenshots/`, `listing/`, and — once achievements are configured — the 25 icons in
-   `store/achievements/`. That folder carries a `.gdignore` and is excluded from every export
-   preset, so it is uploaded by hand and never reaches a build. Regenerate it together with
-   `ui/achievements/` through `tools/resize-achievement-icons.ps1` whenever the art is redrawn.
+7. Check that the Play Console assets in `store/` are current, including `icon_512.png`,
+   `feature_graphic_1024x500.png`, `screenshots/`, `listing/`, and `achievements/`. The achievement
+   folder contains 512 px icons for all 27 trophies in the Play Console archive. Every export
+   preset excludes `store/`. Run
+   `tools/resize-achievement-icons.ps1` to regenerate the Play Console and app sizes after an art update.
