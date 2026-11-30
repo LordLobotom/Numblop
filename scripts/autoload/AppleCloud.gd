@@ -7,6 +7,8 @@ const FIELDS := ["version", "mastery", "last_practiced", "highest_unlocked_index
     "earned_milestones", "cosmetics", "streak", "achievements", "onboarding",
     "save_counter", "updated_at_unix"]
 const RETRY_SECONDS := 60.0
+var _profile_path := SaveManager.PROFILE_PATH
+var _reload := Callable()
 var _bridge: Object
 var _delay := 0.0
 var _waiting := 0.0
@@ -20,6 +22,7 @@ func _ready() -> void:
     _bridge = Engine.get_singleton("NumblopCloud")
     if not available():
         return
+    _reload = AppState.reload_profile_from_disk
     EventBus.local_profile_reset.connect(set_enabled.bind(false))
     EventBus.profile_saved.connect(_schedule)
     EventBus.application_resumed.connect(_schedule)
@@ -107,7 +110,41 @@ static func decode(text: String) -> Dictionary:
                 return {}
     if SaveMigration.loaded_version(data) != SaveMigration.CURRENT_VERSION:
         return {}
+    var shapes := {
+        "cosmetics": LocalCosmetics.new().to_dictionary(),
+        "onboarding": LocalOnboarding.new().to_dictionary(),
+        "achievements": {"granted": [""]},
+        "streak": {"current_count": 0, "all_time_high": 0, "milestones": [
+            {"count": 0, "ended_at_unix": 0, "utc_offset_minutes": 0}
+        ]}
+    }
+    for key: String in shapes:
+        if not _matches_shape(data[key], shapes[key]):
+            return {}
     return data
+
+
+static func _matches_shape(value: Variant, example: Variant) -> bool:
+    match typeof(example):
+        TYPE_DICTIONARY:
+            if not value is Dictionary or value.size() != example.size():
+                return false
+            for key: String in example:
+                if not _matches_shape(value.get(key), example[key]):
+                    return false
+        TYPE_ARRAY:
+            if not value is Array:
+                return false
+            # Empty cosmetic inventory defaults are arrays of catalog identifiers.
+            var element: Variant = "" if example.is_empty() else example[0]
+            for item: Variant in value:
+                if not _matches_shape(item, element):
+                    return false
+        TYPE_INT:
+            return (value is int or value is float) and value == floor(value)
+        _:
+            return typeof(value) == typeof(example)
+    return true
 
 
 static func merge_progress(left: Dictionary, right: Dictionary) -> Dictionary:
@@ -127,7 +164,7 @@ static func _gameplay(data: Dictionary) -> String:
 
 
 func _reconcile(versions: Array) -> bool:
-    var local := SaveManager.load_state()
+    var local := SaveManager.load_state(_profile_path)
     if SaveMigration.is_from_newer_build(local):
         return false
     var original := payload(local)
@@ -144,13 +181,14 @@ func _reconcile(versions: Array) -> bool:
     if combined.is_empty():
         return true
     if _gameplay(original) != _gameplay(combined):
-        if not local.is_empty() and SaveManager.write_premerge_copy(local) != OK:
+        if not local.is_empty() and SaveManager.write_premerge_copy(local, _profile_path) != OK:
             return false
         combined["nickname"] = local.get("nickname", "")
-        if SaveManager.save_merged_state(combined, local.get("cloud", {})) != OK:
+        if SaveManager.save_merged_state(combined, local.get("cloud", {}), _profile_path) != OK:
             return false
-        AppState.reload_profile_from_disk()
-    var outgoing := payload(SaveManager.load_state())
+        if _reload.is_valid():
+            _reload.call()
+    var outgoing := payload(SaveManager.load_state(_profile_path))
     var encoded := JSON.stringify({"format": 1, "progress": outgoing})
     if decode(encoded).is_empty():
         return false

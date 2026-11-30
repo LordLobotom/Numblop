@@ -1,5 +1,12 @@
 # Numblop Decision Log
 
+## Optional iPhone progress recovery
+
+iCloud support is an independent export option. On iOS 26 and later a player can enable
+backup through Settings. Apple GameSave syncs the allowlisted progress fields using the
+device's iCloud account. The game keeps saving locally throughout practice. A local reset
+switches off backup and preserves the existing cloud copy for explicit recovery.
+
 ## 2026-11-30 — Opt-in Game Center achievements on iPhone
 
 Numblop awards achievements and their coins using its local save. On iOS, a first-party

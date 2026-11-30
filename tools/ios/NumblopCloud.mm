@@ -11,7 +11,7 @@ using namespace godot;
 // The token is opaque and device-local. Binding survives sign-out and app restarts.
 static bool account_matches(bool bind) {
     id token = NSFileManager.defaultManager.ubiquityIdentityToken;
-    if (!token) return false;
+    if (!token || ![[token class] conformsToProtocol:@protocol(NSSecureCoding)]) return false;
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     NSData *saved = [defaults dataForKey:@"NumblopCloudOwner"];
     if (saved) {
@@ -59,7 +59,8 @@ public:
     Dictionary snapshot() {
         Dictionary result;
         if (@available(iOS 26.0, *)) {
-            if (!enabled() || !account_matches(false)) {
+            if (!enabled() || !NSFileManager.defaultManager.ubiquityIdentityToken) return result;
+            if (!account_matches(false)) {
                 enable(false);
                 return result;
             }
@@ -83,7 +84,8 @@ public:
                 NSError *error = nil;
                 NSNumber *size = nil;
                 if (![file getResourceValue:&size forKey:NSURLFileSizeKey error:&error]) {
-                    if ([error.domain isEqual:NSCocoaErrorDomain] && error.code == NSFileReadNoSuchFileError) continue;
+                    if ([error.domain isEqual:NSCocoaErrorDomain] &&
+                            (error.code == NSFileReadNoSuchFileError || error.code == NSFileNoSuchFileError)) continue;
                     return result;
                 }
                 if (size.unsignedLongLongValue > 1024 * 1024) return result;
