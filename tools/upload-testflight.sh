@@ -2,9 +2,14 @@
 set -euo pipefail
 
 readonly project_path="${1:?Pass the exported Numblop Xcode project path}"
+readonly upload_testflight="${IOS_UPLOAD_TESTFLIGHT:-true}"
+readonly script_dir="$(cd "$(dirname "$0")" && pwd)"
 
-for name in APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD \
-    APPLE_PROVISIONING_PROFILE_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+signing_variables=(APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64)
+if [[ "$upload_testflight" == true ]]; then
+    signing_variables+=(ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY)
+fi
+for name in "${signing_variables[@]}"; do
     if [[ -z "${!name:-}" ]]; then
         echo "Missing GitHub Actions secret $name." >&2
         exit 1
@@ -50,6 +55,10 @@ security unlock-keychain -p "$keychain_password" "$keychain"
 security import "$certificate" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" \
     -k "$keychain" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+if ! security find-identity -v -p codesigning "$keychain" | grep 'Apple Distribution'; then
+    echo "The .p12 must contain a valid Apple Distribution certificate and its private key." >&2
+    exit 1
+fi
 security list-keychains -d user -s "$keychain"
 
 readonly profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
@@ -84,22 +93,16 @@ xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
 readonly ipa="$export_dir/Numblop.ipa"
 ditto -x -k "$ipa" "$signing_dir/ipa"
 codesign --verify --deep --strict "$extracted_app"
+bash "$script_dir/ios/verify-app.sh" "$extracted_app"
 if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
-    codesign -d --entitlements "$signing_dir/app-entitlements.plist" "$extracted_app"
+    codesign -d --entitlements - "$extracted_app" > "$signing_dir/app-entitlements.plist"
     test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$signing_dir/app-entitlements.plist")" = true
-    bridge="$extracted_app/Frameworks/NumblopGameKit.framework/NumblopGameKit"
-    test -f "$bridge"
-    xcrun lipo -verify_arch arm64 "$bridge"
-    xcrun otool -L "$bridge" | grep 'GameKit.framework/'
-fi
-actual_bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$extracted_app/Info.plist")
-actual_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$extracted_app/Info.plist")
-actual_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$extracted_app/Info.plist")
-if [[ "$actual_bundle" != "$IOS_BUNDLE_ID" || "$actual_build" != "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" || "$actual_version" != "$IOS_MARKETING_VERSION" ]]; then
-    echo "Unexpected bundle ID, version, or build number in the signed IPA." >&2
-    exit 1
 fi
 
-printf '%s\n' "$ASC_PRIVATE_KEY" > "$signing_dir/AuthKey_$ASC_KEY_ID.p8"
-API_PRIVATE_KEYS_DIR="$signing_dir" xcrun altool --upload-app --type ios -f "$ipa" \
-    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+if [[ "$upload_testflight" == true ]]; then
+    printf '%s\n' "$ASC_PRIVATE_KEY" > "$signing_dir/AuthKey_$ASC_KEY_ID.p8"
+    API_PRIVATE_KEYS_DIR="$signing_dir" xcrun altool --upload-app --type ios -f "$ipa" \
+        --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+else
+    echo "Signed IPA verified."
+fi

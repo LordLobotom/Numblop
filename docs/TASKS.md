@@ -8,15 +8,17 @@ Everything below this section is kept as a historical ledger of what each track 
 files it owned. These release and M5 items remain open:
 
 - `D34 WIP` Sign and upload the offline iPhone beta through GitHub Actions. The unsigned build
-  has run on GitHub. Verify the signed IPA, App Store Connect processing, and installation on a
-  tester’s iPhone once the signing credentials are configured. Owns: iOS workflow, signing script,
-  and the iOS sections of the release docs.
+  has run on GitHub. The workflow can verify signing independently of TestFlight upload and checks
+  app metadata, the Godot pack, and the privacy manifest. Verify the signed IPA, App Store Connect
+  processing, and installation on a tester’s iPhone. Owns: iOS workflow, signing script, and the iOS
+  sections of the release docs.
 - `D35 DONE` Synchronize Game Center achievement drafts from the Numblop catalog on Windows.
   App Store Connect confirmed 27 drafts, 567 localizations, and 567 processed badges. Owns:
   achievement export, standalone App Store Connect importer, and release instructions.
 - `C29 WIP` Mirror committed iOS achievement progress to Game Center on opt-in. The bridge,
-  Settings, GitHub Actions build option, and Windows regression tests are in place. Verify the
-  signed framework, opt-in, offline backfill, and account changes on an iPhone before release.
+  Settings, GitHub Actions build option, and Windows regression tests are in place. The build profile
+  includes the OS binding required by godot-cpp. Verify the signed framework, opt-in, offline
+  backfill, and account changes on an iPhone before release.
   Owns: Game Center runtime, iOS bridge and export, Settings, and state tests.
 - `C30 TODO` Add opt-in GameSave backup and restore under the existing iCloud container. Verify
   reinstall restore, offline merges, account switching, and local reset on two Apple devices.

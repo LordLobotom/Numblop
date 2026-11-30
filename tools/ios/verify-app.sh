@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly app="${1:?Pass the built Numblop.app path}"
+readonly plist="$app/Info.plist"
+
+check_plist_value() {
+    local key="$1" expected="$2" actual
+    actual=$(/usr/libexec/PlistBuddy -c "Print :$key" "$plist")
+    if [[ "$actual" != "$expected" ]]; then
+        echo "Unexpected $key in Numblop.app: expected $expected, found $actual." >&2
+        exit 1
+    fi
+}
+
+check_plist_value CFBundleIdentifier "${IOS_BUNDLE_ID:?}"
+check_plist_value CFBundleVersion "${IOS_BUILD_NUMBER:?}"
+check_plist_value CFBundleShortVersionString "${IOS_MARKETING_VERSION:?}"
+check_plist_value MinimumOSVersion 15.0
+check_plist_value UIDeviceFamily:0 1
+if /usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$plist" >/dev/null 2>&1; then
+    echo "Expected an iPhone-only device family in Numblop.app." >&2
+    exit 1
+fi
+
+xcrun lipo -verify_arch arm64 "$app/Numblop"
+test -s "$app/Numblop.pck"
+plutil -lint "$app/PrivacyInfo.xcprivacy"
+
+readonly bridge_dir="$app/Frameworks/NumblopGameKit.framework"
+if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
+    bridge="$bridge_dir/NumblopGameKit"
+    xcrun lipo -verify_arch arm64 "$bridge"
+    xcrun nm -gU "$bridge" | grep -E ' _numblop_gamekit_init$'
+    xcrun otool -L "$bridge" | grep '/GameKit.framework/GameKit'
+elif [[ -e "$bridge_dir" ]]; then
+    echo "The offline build unexpectedly embeds the GameKit bridge." >&2
+    exit 1
+fi

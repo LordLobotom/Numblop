@@ -12,22 +12,55 @@ on:
         description: Include optional Game Center achievements
         type: boolean
         default: false
+      verify_signing:
+        description: Sign and verify an IPA without uploading to TestFlight
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build-ios:
-    runs-on: ${{ inputs.game_center && 'macos-26' || 'macos-15' }}
+    runs-on: macos-26
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
 
     env:
       GODOT_VERSION: "4.6.2"
       IOS_BUNDLE_ID: cz.gutcloud.numblop
       IOS_MARKETING_VERSION: "1.0"
+      IOS_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
       IOS_GAME_CENTER: ${{ inputs.game_center }}
 
     steps:
+      - name: Check signing inputs
+        if: ${{ inputs.upload_testflight || inputs.verify_signing }}
+        env: &signing_secrets
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 || secrets.IOS_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD || secrets.IOS_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY }}
+          IOS_UPLOAD_TESTFLIGHT: ${{ inputs.upload_testflight }}
+        run: |
+          names=(APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64)
+          if [[ "$IOS_UPLOAD_TESTFLIGHT" == true ]]; then
+            names+=(ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY)
+          fi
+          missing=0
+          for name in "${names[@]}"; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing GitHub Actions secret $name. See docs/RELEASES.md for supported aliases."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
@@ -38,14 +71,19 @@ jobs:
         run: |
           sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
-          xcrun --sdk iphoneos --show-sdk-version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iPhoneOS SDK $sdk"
+          if [[ "${sdk%%.*}" -lt 26 ]]; then
+            echo "::error::The workflow requires the iOS 26 SDK or newer."
+            exit 1
+          fi
 
       - name: Install Godot
         run: |
           BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
 
-          curl -fL "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip" -o godot.zip
-          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
 
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           chmod +x "$GODOT"
@@ -57,14 +95,12 @@ jobs:
         run: |
           BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
 
-          curl -fL "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o templates.tpz
+          curl -fsSL --retry 3 "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
 
           DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
 
           mkdir -p "$DIR"
-          unzip -j templates.tpz templates/ios.zip -d "$DIR"
-
-          rm godot.zip templates.tpz
+          unzip -j "$RUNNER_TEMP/templates.tpz" templates/ios.zip -d "$DIR"
 
       - name: Build the Game Center bridge
         if: ${{ inputs.game_center }}
@@ -72,7 +108,7 @@ jobs:
 
       - name: Prepare iOS configuration
         env:
-          APPLE_TEAM_ID: ${{ inputs.upload_testflight && secrets.APPLE_TEAM_ID || 'Q2WWRT8A3M' }}
+          APPLE_TEAM_ID: ${{ (inputs.upload_testflight || inputs.verify_signing) && secrets.APPLE_TEAM_ID || 'Q2WWRT8A3M' }}
         run: |
           # The store artwork already has an opaque background. Write RGB for App Store validation.
           swift - <<'SWIFT'
@@ -124,8 +160,6 @@ jobs:
 
           indexes = re.findall(r'^\[preset\.(\d+)\]$', content, re.MULTILINE)
           n = max(map(int, indexes), default=-1) + 1
-          build_number = f"{os.environ['GITHUB_RUN_NUMBER']}.{os.environ['GITHUB_RUN_ATTEMPT']}"
-
           content += f'''
 
           [preset.{n}]
@@ -148,7 +182,7 @@ jobs:
           application/min_ios_version="15.0"
           application/short_version="{os.environ['IOS_MARKETING_VERSION']}"
           application/targeted_device_family=0
-          application/version="{build_number}"
+          application/version="{os.environ['IOS_BUILD_NUMBER']}"
           icons/icon_1024x1024="res://ios-store-icon.png"
           '''
           if os.environ["IOS_GAME_CENTER"] == "true":
@@ -168,17 +202,18 @@ jobs:
           "$GODOT" --headless --path . \
             --export-release "iOS Experiment" \
             "$RUNNER_TEMP/ios/Numblop.ipa"
+          test -s "$RUNNER_TEMP/ios/Numblop.xcodeproj/project.pbxproj"
 
       - name: Verify Game Center export
         if: ${{ inputs.game_center }}
         run: |
           project="$RUNNER_TEMP/ios"
           grep -q 'NumblopGameKit.framework' "$project/Numblop.xcodeproj/project.pbxproj"
-          entitlement="$(find "$project" -name '*.entitlements' -print -quit)"
+          entitlement="$project/Numblop/Numblop.entitlements"
           test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$entitlement")" = true
 
       - name: Build unsigned iOS application
-        if: ${{ !inputs.upload_testflight }}
+        if: ${{ !inputs.upload_testflight && !inputs.verify_signing }}
         run: |
           xcodebuild \
             -project "$RUNNER_TEMP/ios/Numblop.xcodeproj" \
@@ -192,42 +227,27 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Verify GameKit in unsigned application
-        if: ${{ inputs.game_center && !inputs.upload_testflight }}
+      - name: Verify and package unsigned IPA
+        if: ${{ !inputs.upload_testflight && !inputs.verify_signing }}
         run: |
           app="$RUNNER_TEMP/ios-build/Build/Products/Release-iphoneos/Numblop.app"
-          bridge="$app/Frameworks/NumblopGameKit.framework/NumblopGameKit"
-          test -f "$bridge"
-          xcrun lipo -verify_arch arm64 "$bridge"
-          xcrun otool -L "$bridge" | grep 'GameKit.framework/'
-
-      - name: Package IPA
-        if: ${{ !inputs.upload_testflight }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/package/Payload"
-
-          cp -R "$RUNNER_TEMP/ios-build/Build/Products/Release-iphoneos/Numblop.app" \
-            "$RUNNER_TEMP/package/Payload/"
-
-          cd "$RUNNER_TEMP/package"
-          zip -qry Numblop-unsigned.ipa Payload
+          bash tools/ios/verify-app.sh "$app"
+          package="$RUNNER_TEMP/package"
+          mkdir -p "$package/Payload"
+          ditto "$app" "$package/Payload/Numblop.app"
+          (cd "$package" && zip -qry Numblop-unsigned.ipa Payload)
+          unzip -tq "$package/Numblop-unsigned.ipa"
 
       - name: Upload IPA
-        if: ${{ !inputs.upload_testflight }}
+        if: ${{ !inputs.upload_testflight && !inputs.verify_signing }}
         uses: actions/upload-artifact@v4
         with:
           name: Numblop-iOS
           path: ${{ runner.temp }}/package/Numblop-unsigned.ipa
           retention-days: 7
+          if-no-files-found: error
 
-      - name: Sign and upload to TestFlight
-        if: ${{ inputs.upload_testflight }}
-        env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 || secrets.IOS_CERTIFICATE_BASE64 }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD || secrets.IOS_CERTIFICATE_PASSWORD }}
-          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 || secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY }}
+      - name: Sign and verify IPA, then upload if requested
+        if: ${{ inputs.upload_testflight || inputs.verify_signing }}
+        env: *signing_secrets
         run: bash tools/upload-testflight.sh "$RUNNER_TEMP/ios/Numblop.xcodeproj"

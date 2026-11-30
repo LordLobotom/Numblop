@@ -24,7 +24,8 @@
 
 ## iOS TestFlight through GitHub Actions
 
-The `Numblop iOS Build` workflow uses GitHub’s standard macOS runner and Xcode 26. Numblop’s
+The `Numblop iOS Build` workflow uses GitHub’s standard `macos-26` runner and Xcode 26.3 for both
+the offline and Game Center variants. Numblop’s
 repository is public, so standard runner compute is free. TestFlight is included with the active
 Apple Developer Program membership. A tester with an iPhone can install the beta through TestFlight.
 [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage),
@@ -96,8 +97,12 @@ its GitHub secret. For the `.p8` secret, copy the full file with `Get-Content -R
 ```
 
 In **Actions → Numblop iOS Build → Run workflow**, select **Sign and upload to TestFlight**.
-The job checks the provisioning profile, signs and verifies the exported IPA, and uploads it to
-App Store Connect. With the box clear, the workflow produces the existing unsigned build artifact.
+The job checks for the signing and upload secrets before building, checks the provisioning profile,
+signs and verifies the exported IPA, and uploads it to App Store Connect. Leave both signing
+options clear to produce the unsigned IPA artifact, or select **Sign and verify an IPA without
+uploading to TestFlight** to check the real signing credentials and IPA on the runner. Signing
+verification uses the Apple team, certificate, password, and profile secrets. It keeps the signed
+IPA on the runner. If both signing options are selected, the workflow uploads to TestFlight.
 The signed beta targets iPhone and carries forward the iOS 15 deployment target. After Apple
 processes the build, complete any export compliance questions in TestFlight, then add the tester
 to a group. A tester outside the App Store Connect team uses an external group, and the first
@@ -114,6 +119,12 @@ For unsigned build validation on the integration branch, run:
 
 ```powershell
 gh workflow run ios-build.yml --ref ios-integration -f game_center=true -f upload_testflight=false
+```
+
+To verify signing without uploading, run:
+
+```powershell
+gh workflow run ios-build.yml --ref ios-integration -f game_center=true -f verify_signing=true
 ```
 
 For a signed Game Center build, verify that the profile in GitHub has
