@@ -10,7 +10,8 @@ adaptive Web build that fits a phone while using a wider canvas on desktop. The 
 in twenty-one languages.
 
 The Android package ID is permanently fixed as `cz.gutcloud.numblop`.
-Public version `0.5.3`, Play version code `25`.
+Configured version `0.5.4`, Play version code `26`. See the [changelog](CHANGELOG.md) for changes
+since the Halloween build.
 
 ## Project status
 
@@ -48,8 +49,8 @@ be brought into line with Play Games Services. See `D18` and M5 in
   mastered, green when automated.
 - A Trophies screen: the best-ever streak, timestamped personal streak records, and achievement
   cards with progress and coin rewards.
-- A local cosmetics shop across six categories — shader-recoloured body and belly, plus hats,
-  glasses, necklaces, and shoes. Purchases and equipped items persist.
+- An offline Outfit shop with body and belly colors, hats, glasses, necklaces, shoes, backgrounds,
+  and music. Preview items in the shop. Purchases and selections are saved in the profile.
 - Background music, interaction and reward sounds, separate music/SFX volumes, global mute, a
   haptics toggle, and a confirmed in-game exit.
 - Drag-anywhere touch scrolling on every scrolling screen.
