@@ -90,12 +90,23 @@ between Apple devices on the same iCloud account.
    network-free first run, the cloud toggle, and local reset with real devices. Run the full Godot
    test suite and boot smoke, and inspect a signed TestFlight build before public release.
 
-## 3. Add Game Center achievements if desired
+## 3. Add Game Center achievements
 
-Expose optional Game Center access from Settings. Keep achievements unlockable locally and report
-earned achievements after successful Game Center authentication. Reuse the existing catalog, map
-stable IDs, and submit the localized titles, descriptions, and artwork for review. Review Apple’s
-child and communication restrictions before adding any leaderboard or other social features.
+The iOS integration starts with the App Store Connect catalog. The Windows Python tool previews
+or synchronizes achievement drafts directly with Apple. Use `numblop_` followed
+by the existing local ID for Apple’s permanent achievement identifier. Each achievement is visible
+before earning, awards 10 Game Center points, and can be earned once. The importer reuses Numblop’s
+localized goal as the description before and after earning and uploads the existing badge art.
+The exporter applies storefront title overrides only where Apple’s 30-character limit requires them.
+Use `--only numblop_first_steps` to provision a single draft before importing the rest.
+[Game Center import instructions](RELEASES.md#game-center-achievement-drafts),
+[Apple’s achievement creation endpoint](https://developer.apple.com/documentation/appstoreconnectapi/post-v2-gamecenterachievements)
+
+For gameplay, expose optional Game Center access from Settings. Keep achievements unlockable
+locally and report progress after successful Game Center authentication. Verify that installed
+builds can load the provisioned IDs and report a locally awarded achievement. Submit the metadata
+for review when the integration is ready. Review Apple’s child and communication restrictions
+before adding leaderboards or other social features.
 [Numblop achievement catalog](../scripts/app/AppAchievementCatalog.gd),
 [Apple Game Center authentication](https://developer.apple.com/documentation/gamekit/authenticating-a-player),
 [App Store Connect achievement setup](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-achievements/)

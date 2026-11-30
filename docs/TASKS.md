@@ -11,6 +11,12 @@ files it owned. These release and M5 items remain open:
   has run on GitHub. Verify the signed IPA, App Store Connect processing, and installation on a
   tester’s iPhone once the signing credentials are configured. Owns: iOS workflow, signing script,
   and the iOS sections of the release docs.
+- `D35 DONE` Synchronize Game Center achievement drafts from the Numblop catalog on Windows.
+  App Store Connect confirmed 27 drafts, 567 localizations, and 567 processed badges. Owns:
+  achievement export, standalone App Store Connect importer, and release instructions.
+- `C29 TODO` Wire optional Game Center achievement progress on iOS using the stable catalog IDs.
+  Confirm offline play and account change behavior on a device. Owns: Apple platform bridge and
+  state tests. Coordinate localized Settings access with Track B.
 - `A11 DONE` Separate deterministic free-practice generator for 10/20/30/40/50 questions, balanced
   explicit tables, mastery-driven smart review, permanent completed-table eligibility, and core
   tests. Progression slot plans are unchanged. Owns: `scripts/core/`, `tests/core/`.

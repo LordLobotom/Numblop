@@ -102,6 +102,52 @@ in airplane mode, a practice session, and progress after relaunch.
 [Build processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/),
 [External TestFlight testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
 
+### Game Center achievement drafts
+
+Run this tool separately from the iOS build. The PowerShell exporter reads the Godot achievement
+catalog and all 21 translation columns to generate `artifacts/game-center-achievements.json`.
+It only runs Godot headlessly to read the catalog. The Python importer works directly from that
+JSON and the original badge files and requires only Python when the catalog is already exported.
+Apple limits localized display names to 30 characters. The Game Center title overrides cover
+the French body and belly collections and the Spanish belly collection.
+
+From the repository root in PowerShell, use Python 3.11 or later.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/export-game-center-achievements.ps1
+python -m venv build/game-center-venv
+$numblopPython = 'build/game-center-venv/Scripts/python.exe'
+& $numblopPython -m pip install -r tools/game-center-requirements.txt
+
+$env:ASC_API_KEY_PATH = 'C:\path\outside\the\repository\AuthKey_YOUR_KEY_ID.p8'
+$env:ASC_KEY_ID = 'YOUR_KEY_ID'
+$env:ASC_ISSUER_ID = 'YOUR_ISSUER_ID'
+
+& $numblopPython -B tools/sync-game-center-achievements.py --dry-run
+& $numblopPython -B tools/sync-game-center-achievements.py --apply --only numblop_first_steps
+& $numblopPython -B tools/sync-game-center-achievements.py --apply
+& $numblopPython -B tools/sync-game-center-achievements.py --dry-run
+```
+
+The importer finds `cz.gutcloud.numblop` by bundle ID, signs ES256 requests using the external
+`.p8`, and validates the projected achievement and point totals before writing. Its default is a
+read-only comparison. `--apply` creates missing achievements, updates editable metadata, and may
+open a new draft for a live achievement whose localization needs an update. Apple permanently
+assigns achievement IDs and locks points after release. The tool keeps archived or in-review
+achievements, existing extra locales, and matching badge uploads. It replaces changed or failed
+images only in editable drafts. In a new reservation, it uploads an sRGB 1024 × 1024 PNG at 72 DPI
+in the ranges supplied by Apple, then commits the upload for processing.
+
+Use `--jobs 1` to apply one achievement at a time if the API is throttling concurrent requests.
+Rerun the tool after a timeout or when Apple is still processing assets. After writes, use a
+dry run to check for pending work. A 401 warrants checking the key, key ID, and issuer. A 403
+warrants checking whether the team API key can manage Game Center. Review submission stays in
+App Store Connect, and the tool has no operation that deletes an achievement.
+[App Store Connect authentication](https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests),
+[Manage achievements](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-achievements/),
+[Apple image specifications](https://developer.apple.com/help/app-store-connect/reference/game-center/achievements/),
+[Asset upload protocol](https://developer.apple.com/documentation/appstoreconnectapi/uploading-assets-to-app-store-connect)
+
 ## App icons
 
 Every launcher and application icon derives from one source set:

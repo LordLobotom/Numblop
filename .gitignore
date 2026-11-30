@@ -19,6 +19,7 @@ export_credentials.cfg
 *.jks
 *.p12
 *.pfx
+*.p8
 *.mobileprovision
 # Keystore passwords belong next to the keystore, outside the repo; this is a backstop.
 *.pwd
