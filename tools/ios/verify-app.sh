@@ -27,6 +27,13 @@ xcrun lipo "$app/Numblop" -verify_arch arm64
 test -s "$app/Numblop.pck"
 plutil -lint "$app/PrivacyInfo.xcprivacy"
 
+if [[ "${IOS_ICLOUD:-false}" == true ]]; then
+    cloud="$app/Frameworks/NumblopCloud.framework/NumblopCloud"
+    xcrun lipo "$cloud" -verify_arch arm64
+    xcrun nm -gU "$cloud" | grep -E ' _numblop_cloud_init$'
+    xcrun otool -L "$cloud" | grep '/GameSave.framework/GameSave'
+fi
+
 readonly bridge_dir="$app/Frameworks/NumblopGameKit.framework"
 if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
     bridge="$bridge_dir/NumblopGameKit"

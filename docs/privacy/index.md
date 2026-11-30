@@ -53,8 +53,15 @@ achievement identifiers and completion percentages to the player's Game Center a
 stores a fingerprint of the Game Center player identifier on the device to detect account changes.
 Apple manages the account, its privacy controls, and the visibility of Game Center achievements
 under [Apple's Game Center privacy notice](https://www.apple.com/legal/privacy/data/en/game-center/).
-The nickname and practice save stay in Numblop's local storage. Turning off sharing stops future
+Game Center receives neither the nickname nor the practice save. Turning off sharing stops future
 reports from Numblop. Apple manages any previously reported progress in Game Center.
+
+### iCloud backup
+
+On supported iPhones, enabling Backup in Settings lets Apple store practice progress, rewards,
+cosmetics, streaks and tutorial progress in the player's iCloud account for recovery on another
+iPhone. The nickname stays on the device. Disabling backup or resetting local progress stops sync
+and leaves the existing copy in iCloud. Apple manages that copy through iCloud storage settings.
 
 ### Retention and deletion
 
@@ -118,8 +125,15 @@ Center. Sdílení je ve výchozím nastavení vypnuté. Pokud ho hráč zapne a 
 identifikátory úspěchů a procenta jejich splnění do jeho účtu Game Center. Numblop ukládá v zařízení
 otisk identifikátoru hráče Game Center, aby rozpoznal změnu účtu. Účet, nastavení soukromí a
 viditelnost úspěchů spravuje Apple podle [informací o soukromí v Game Center](https://www.apple.com/legal/privacy/data/cs/game-center/).
-Přezdívka a uložená pozice zůstávají v místním úložišti Numblopu. Vypnutím sdílení se zastaví další
+Game Center nepřijímá přezdívku ani uloženou pozici. Vypnutím sdílení se zastaví další
 odesílání z Numblopu. Dříve odeslaný postup v Game Center spravuje Apple.
+
+### Záloha na iCloudu
+
+Po zapnutí zálohy v nastavení podporovaného iPhonu ukládá Apple postup v procvičování, odměny,
+vzhled, série a postup v návodu na hráčův iCloud. Hráč si je může obnovit na jiném iPhonu.
+Přezdívka zůstává v zařízení. Vypnutí zálohy nebo místní reset zastaví synchronizaci.
+Uloženou kopii lze spravovat v nastavení úložiště iCloudu.
 
 ### Uchování a vymazání
 

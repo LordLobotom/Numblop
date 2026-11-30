@@ -13,6 +13,7 @@ signal nickname_changed(nickname: String)
 signal session_interrupted
 signal application_resumed
 signal back_requested
+signal local_profile_reset
 signal profile_saved
 signal profile_reloaded
 ## Raised while an external restore could still replace the local save, and lowered when it can

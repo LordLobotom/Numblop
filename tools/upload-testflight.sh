@@ -94,6 +94,17 @@ readonly ipa="$export_dir/Numblop.ipa"
 ditto -x -k "$ipa" "$signing_dir/ipa"
 codesign --verify --deep --strict "$extracted_app"
 bash "$script_dir/ios/verify-app.sh" "$extracted_app"
+if [[ "${IOS_ICLOUD:-false}" == true ]]; then
+    codesign -d --entitlements - "$extracted_app" > "$signing_dir/cloud-entitlements.plist"
+    python3 - "$signing_dir/cloud-entitlements.plist" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], "rb") as file:
+    entitlements = plistlib.load(file)
+for key in ("icloud-container-identifiers", "ubiquity-container-identifiers"):
+    assert "iCloud.cz.gutcloud.numblop" in entitlements["com.apple.developer." + key]
+assert "CloudDocuments" in entitlements["com.apple.developer.icloud-services"]
+PY
+fi
 if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
     codesign -d --entitlements - "$extracted_app" > "$signing_dir/app-entitlements.plist"
     test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$signing_dir/app-entitlements.plist")" = true

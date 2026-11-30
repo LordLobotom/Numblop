@@ -434,5 +434,8 @@ Phase P0 only. Everything from P1 onwards waits on `D18` and a decision entry; s
   the Data safety, Families/target-audience, and content-rating answers remains `D23` and must happen
   before any networking build reaches a track.
 
+- iOS iCloud progress sync implemented behind the export option. Signed provisioning and
+  two-device restore, conflict and account-switch validation remain open.
+
 Claim the lowest-numbered unblocked task in your track. Only the stated owner changes the task's
 owned files; coordinate contract changes through the owning track.

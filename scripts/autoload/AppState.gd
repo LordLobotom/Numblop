@@ -487,6 +487,7 @@ func _fact_mastery_status(mastery: int) -> StringName:
 
 
 func reset_local_profile() -> void:
+    EventBus.local_profile_reset.emit()
     abandon_session()
     profile = LearningProfile.new()
     progress = LocalProgress.new()

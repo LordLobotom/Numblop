@@ -5,7 +5,7 @@
 Numblop can ship on the App Store with its existing local save. Apple offers iCloud for
 progress recovery and Game Center for features such as achievements and leaderboards.
 The release sequence starts with the local save and optional Game Center achievements on
-TestFlight. iCloud remains a subsequent change with its own two-device acceptance checks.
+TestFlight. The optional iCloud implementation awaits signed two-device acceptance checks.
 [Apple Developer Program](https://developer.apple.com/programs/),
 [GameSave](https://developer.apple.com/documentation/gamesave),
 [Game Center overview](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-game-center)
@@ -46,7 +46,14 @@ distribution key, and password in the CI secret store and the owner’s secure s
   screenshots. Check the signed archive and privacy manifest, then deliver it to internal TestFlight.
   [Godot iOS export options](https://docs.godotengine.org/en/4.6/classes/class_editorexportplatformios.html)
 
-## 2. Add iCloud progress sync
+## 2. Validate iCloud progress sync
+
+Select **Include optional iCloud progress sync** when dispatching the iOS workflow.
+The iOS 26+ Settings backup tile opts this installation into GameSave. A local reset disables
+sync and retains the cloud copy. Re-enabling backup for the original account restores or merges
+it. If the device changes iCloud accounts, the existing installation refuses to export its
+previous owner's progress. A fresh installation can bind to the new account.
+The following design and acceptance criteria govern device validation.
 
 Use Apple’s **GameSave** framework on iOS and iPadOS 26 or later. It uses the player’s iCloud Drive
 account independently of Game Center. Keep the local game available on every supported OS version.

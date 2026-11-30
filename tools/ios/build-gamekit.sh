@@ -4,7 +4,13 @@ set -euo pipefail
 readonly root="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/numblop-gamekit.XXXXXX")"
 readonly bindings="$work/godot-cpp"
-readonly output="$root/ios/plugins/numblop_gamekit"
+plugin="${1:-gamekit}"
+case "$plugin" in
+    gamekit) name=NumblopGameKit; frameworks=(-framework GameKit -framework UIKit) ;;
+    cloud) name=NumblopCloud; frameworks=(-weak_framework GameSave -framework Foundation) ;;
+    *) exit 2 ;;
+esac
+readonly output="$root/ios/plugins/numblop_$plugin"
 # The 4.5 extension ABI is supported by the project's Godot 4.6.2 templates.
 readonly bindings_commit=e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77
 
@@ -26,17 +32,17 @@ toolchain="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
 xcrun --sdk iphoneos clang++ -dynamiclib -arch arm64 -isysroot "$sdk" \
     -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fvisibility=hidden \
     -O2 -DNDEBUG -I"$bindings/include" -I"$bindings/gen/include" -I"$bindings/gdextension" \
-    -install_name '@rpath/NumblopGameKit.framework/NumblopGameKit' \
-    -framework GameKit -framework UIKit \
-    "$root/tools/ios/NumblopGameKit.mm" "$bindings/bin/libgodot-cpp.ios.template_release.arm64.a" \
-    -o "$output/NumblopGameKit.dylib"
-xcrun nm -gU "$output/NumblopGameKit.dylib" | grep -E ' _numblop_gamekit_init$'
+    -install_name "@rpath/$name.framework/$name" \
+    "${frameworks[@]}" \
+    "$root/tools/ios/$name.mm" "$bindings/bin/libgodot-cpp.ios.template_release.arm64.a" \
+    -o "$output/$name.dylib"
+xcrun nm -gU "$output/$name.dylib" | grep -E " _numblop_${plugin}_init$"
 
-cat > "$output/NumblopGameKit.gdextension" <<'CONFIG'
+cat > "$output/$name.gdextension" <<CONFIG
 [configuration]
-entry_symbol = "numblop_gamekit_init"
+entry_symbol = "numblop_${plugin}_init"
 compatibility_minimum = "4.5"
 
 [libraries]
-ios.arm64 = "res://ios/plugins/numblop_gamekit/NumblopGameKit.dylib"
+ios.arm64 = "res://ios/plugins/numblop_$plugin/$name.dylib"
 CONFIG

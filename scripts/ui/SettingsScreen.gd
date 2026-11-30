@@ -75,6 +75,7 @@ func _ready() -> void:
     PlayGames.availability_changed.connect(_on_play_games_availability_changed)
     PlayGames.sign_in_state_changed.connect(_on_play_games_sign_in_changed)
     PlayGames.cloud_sync_state_changed.connect(_on_cloud_sync_state_changed)
+    AppleCloud.changed.connect(refresh_play_games)
     GameCenter.state_changed.connect(_refresh_game_center)
     game_center_toggle.toggled.connect(_on_game_center_toggled)
     game_center_sign_in.pressed.connect(GameCenter.sign_in)
@@ -266,7 +267,7 @@ func _on_sound_toggled(audible: bool) -> void:
 ## Android build without the plugin -- sees the original two tiles and nothing else. Offering a
 ## backup switch that cannot work would be a promise the game has no way to keep.
 func refresh_play_games() -> void:
-    cloud_item.visible = PlayGames.available()
+    cloud_item.visible = PlayGames.available() or AppleCloud.available()
     _refresh_cloud_presentation()
 
 
@@ -292,6 +293,9 @@ func _on_cloud_sync_state_changed(_state: StringName) -> void:
 ## one-line caption and accessible name without turning the control into a status lamp.
 func _on_cloud_toggled(enabled: bool) -> void:
     if _syncing_controls:
+        return
+    if AppleCloud.available():
+        AppleCloud.set_enabled(enabled)
         return
     if not enabled and SettingsManager.play_games_enabled and not PlayGames.signed_in():
         # The automatic startup check can legitimately leave the player signed out. Preserve the
@@ -361,6 +365,15 @@ func _refresh_toggle_accessibility() -> void:
 
 func _refresh_cloud_presentation() -> void:
     if not is_node_ready():
+        return
+    if AppleCloud.available():
+        cloud_button.set_pressed_no_signal(AppleCloud.enabled())
+        cloud_button.refresh()
+        var apple_key := "SETTINGS_CLOUD_ON" if AppleCloud.enabled() else "SETTINGS_CLOUD_OFF"
+        if AppleCloud.attention:
+            apple_key = "SETTINGS_CLOUD_ATTENTION"
+        cloud_caption.text = tr(apple_key)
+        cloud_button.tooltip_text = cloud_caption.text
         return
     var caption_key := "SETTINGS_CLOUD_OFF"
     if cloud_button.button_pressed:
