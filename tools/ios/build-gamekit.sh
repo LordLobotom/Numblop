@@ -25,12 +25,12 @@ printf '%s\n' '{"enabled_classes":["Engine","OS","RefCounted"]}' > "$work/classe
 sdk="$(xcrun --sdk iphoneos --show-sdk-path)"
 toolchain="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
 "$work/venv/bin/scons" -C "$bindings" platform=ios arch=arm64 target=template_release \
-    ios_min_version=15.0 build_profile="$work/classes.json" generate_bindings=yes \
+    ios_min_version="${IOS_MIN_VERSION:-15.0}" build_profile="$work/classes.json" generate_bindings=yes \
     IOS_SDK_PATH="$sdk" IOS_TOOLCHAIN_PATH="$toolchain" \
     -j "$(sysctl -n hw.logicalcpu)"
 
 xcrun --sdk iphoneos clang++ -dynamiclib -arch arm64 -isysroot "$sdk" \
-    -miphoneos-version-min=15.0 -std=c++17 -fobjc-arc -fvisibility=hidden \
+    -miphoneos-version-min="${IOS_MIN_VERSION:-15.0}" -std=c++17 -fobjc-arc -fvisibility=hidden \
     -O2 -DNDEBUG -I"$bindings/include" -I"$bindings/gen/include" -I"$bindings/gdextension" \
     -install_name "@rpath/$name.framework/$name" \
     "${frameworks[@]}" \
