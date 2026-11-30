@@ -3,6 +3,11 @@ name: Numblop iOS Build
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_testflight:
+        description: Sign and upload to TestFlight
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,12 +19,20 @@ jobs:
 
     env:
       GODOT_VERSION: "4.6.2"
+      IOS_BUNDLE_ID: cz.gutcloud.numblop
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
           lfs: true
+          persist-credentials: false
+
+      - name: Select Xcode 26
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Install Godot
         run: |
@@ -48,8 +61,31 @@ jobs:
           rm godot.zip templates.tpz
 
       - name: Prepare iOS configuration
+        env:
+          APPLE_TEAM_ID: ${{ inputs.upload_testflight && secrets.APPLE_TEAM_ID || 'Q2WWRT8A3M' }}
         run: |
+          # The store artwork already has an opaque background. Write RGB for App Store validation.
+          swift - <<'SWIFT'
+          import CoreGraphics
+          import Foundation
+          import ImageIO
+
+          let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: "store/icon_512.png") as CFURL, nil)!
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil)!
+          let size = 1024
+          let context = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8,
+                                  bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+          context.interpolationQuality = .high
+          context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+          let output = URL(fileURLWithPath: "ios-store-icon.png") as CFURL
+          let destination = CGImageDestinationCreateWithURL(output, "public.png" as CFString, 1, nil)!
+          CGImageDestinationAddImage(destination, context.makeImage()!, nil)
+          precondition(CGImageDestinationFinalize(destination), "Could not create the iOS app icon")
+          SWIFT
+
           python3 - <<'PY'
+          import os
           import re
           from pathlib import Path
 
@@ -72,6 +108,7 @@ jobs:
 
           indexes = re.findall(r'^\[preset\.(\d+)\]$', content, re.MULTILINE)
           n = max(map(int, indexes), default=-1) + 1
+          build_number = f"{os.environ['GITHUB_RUN_NUMBER']}.{os.environ['GITHUB_RUN_ATTEMPT']}"
 
           content += f'''
 
@@ -82,17 +119,20 @@ jobs:
           runnable=true
           export_filter="all_resources"
           include_filter="ui/fonts/OFL-*.txt"
-          exclude_filter="tests/*,tools/*,docs/*,artifacts/*,store/*,input/*,assets/mockup_*.png,assets/backgrounds/mianscreen_background.png,ui/branding/numblop_head_icon*.png,ui/branding/numblop_mascot_*.png,ui/branding/numblop_featured_graphic.png"
+          exclude_filter="tests/*,tools/*,docs/*,artifacts/*,store/*,input/*,assets/mockup_*.png,assets/backgrounds/mianscreen_background.png,ui/branding/numblop_head_icon*.png,ui/branding/numblop_mascot_*.png,ui/branding/numblop_featured_graphic.png,ios-store-icon.png"
           export_path=""
           script_export_mode=2
 
           [preset.{n}.options]
 
           architectures/arm64=true
-          application/app_store_team_id="0000000000"
-          application/bundle_identifier="cz.gutcloud.numblop"
+          application/app_store_team_id="{os.environ['APPLE_TEAM_ID']}"
+          application/bundle_identifier="{os.environ['IOS_BUNDLE_ID']}"
           application/export_project_only=true
           application/min_ios_version="15.0"
+          application/targeted_device_family=0
+          application/version="{build_number}"
+          icons/icon_1024x1024="res://ios-store-icon.png"
           '''
 
           presets.write_text(content)
@@ -111,6 +151,7 @@ jobs:
             "$RUNNER_TEMP/ios/Numblop.ipa"
 
       - name: Build unsigned iOS application
+        if: ${{ !inputs.upload_testflight }}
         run: |
           xcodebuild \
             -project "$RUNNER_TEMP/ios/Numblop.xcodeproj" \
@@ -125,6 +166,7 @@ jobs:
             build
 
       - name: Package IPA
+        if: ${{ !inputs.upload_testflight }}
         run: |
           mkdir -p "$RUNNER_TEMP/package/Payload"
 
@@ -135,8 +177,21 @@ jobs:
           zip -qry Numblop-unsigned.ipa Payload
 
       - name: Upload IPA
+        if: ${{ !inputs.upload_testflight }}
         uses: actions/upload-artifact@v4
         with:
           name: Numblop-iOS
           path: ${{ runner.temp }}/package/Numblop-unsigned.ipa
           retention-days: 7
+
+      - name: Sign and upload to TestFlight
+        if: ${{ inputs.upload_testflight }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: bash tools/upload-testflight.sh "$RUNNER_TEMP/ios/Numblop.xcodeproj"

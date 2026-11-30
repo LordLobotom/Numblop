@@ -15,17 +15,15 @@ iCloud if it passes the two-device and privacy checks below.
 
 | When | What we need |
 | --- | --- |
-| First signed TestFlight build | An active Apple Developer Program membership, the Apple **Team ID** from Membership details, and the registered explicit **bundle ID**. `cz.gutcloud.numblop` is the proposed iOS bundle ID if available on the intended Apple team. Confirm the intended seller before registering it. |
-| First signed TestFlight build | Access to a Mac that can run a supported Xcode version and one physical iPhone. Use Xcode automatic signing on the Mac with authorized team access. The owner or a teammate with the appropriate role creates the App Store Connect app record with the matching bundle ID, a primary language, and an internal SKU such as `numblop-ios`. |
-| iCloud testing | Enable **iCloud Documents** for the App ID and attach a container, proposed as `iCloud.cz.gutcloud.numblop`. Use two Apple devices with the same test iCloud account and access to another test account for isolation checks. |
+| First signed TestFlight build | Use team `Q2WWRT8A3M` and the registered explicit bundle ID `cz.gutcloud.numblop`. The owner or a teammate with the appropriate role creates the App Store Connect app record with the matching bundle ID, a primary language, and an internal SKU such as `numblop-ios`. |
+| First signed TestFlight build | Use the GitHub-hosted macOS runner for the build and an invited tester’s physical iPhone for validation. Add the Apple Distribution identity, distribution profile, and App Store Connect API key to GitHub Actions secrets. See the [Windows setup and TestFlight workflow](RELEASES.md#ios-testflight-through-github-actions). |
+| iCloud testing | Enable **iCloud Documents** for the App ID and attach `iCloud.cz.gutcloud.numblop`. Use two Apple devices with the same test iCloud account and access to another test account for isolation checks. |
 | Store submission | Confirm whether to use Apple’s Kids Category and its age band, and whether to target iPad at launch. Confirm the support URL, App Review contact, release territories, and App Store Connect compliance answers, including trader status. |
 | Game Center, if selected | Enable the Game Center capability and create achievement IDs in App Store Connect. Derive the IDs from Numblop’s existing achievement catalog. |
 
 The Team ID, bundle ID, container ID, and achievement IDs are configuration values and can be
-shared. A manual Xcode and TestFlight workflow needs no App Store Connect API key, OAuth client
-secret, or player credentials. The account owner signs in to Xcode directly. If a later automation
-needs an API key, keep its `.p8` file in the CI secret store. Keep passwords, verification codes,
-and signing private keys out of chat and source control.
+shared. The GitHub Actions upload uses a team App Store Connect API key. Keep the `.p8` file,
+distribution key, and password in the CI secret store and the owner’s secure storage.
 [Apple Developer enrollment](https://developer.apple.com/help/account/membership/program-enrollment/),
 [Register an App ID](https://developer.apple.com/help/account/identifiers/register-an-app-id/),
 [Create the app record](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/),
@@ -34,12 +32,13 @@ and signing private keys out of chat and source control.
 
 ## 1. Export an offline iOS build
 
-- The current presets cover Windows, Android debug, Android release, and Web. Add an iOS preset
-  with portrait orientation, the intended device families, the existing icon source, and iOS
-  build numbering. Export with Godot 4.6.2 and matching templates on macOS, then archive and upload
-  using Xcode. Apple currently requires Xcode 26 or later with the iOS 26 SDK or later for uploads.
-  Set the minimum installable iOS version based on Godot support and physical-device testing.
-  [Current presets](../export_presets.cfg),
+- The GitHub Actions workflow generates an iPhone TestFlight preset and exports with Godot 4.6.2
+  and matching templates. It uses the project’s portrait orientation, the existing store icon,
+  and the workflow run and attempt numbers for the iOS build number. Xcode on the runner archives
+  and signs the app for upload. Apple currently requires Xcode 26 or later with the iOS 26 SDK or
+  later for uploads. The beta’s iOS 15 deployment target carries forward the unsigned build’s
+  setting and needs physical-device validation.
+  [iOS workflow](../.github/workflows/ios-build.yml),
   [Godot 4.6 iOS export](https://docs.godotengine.org/en/4.6/tutorials/export/exporting_for_ios.html),
   [Apple upload requirements](https://developer.apple.com/news/upcoming-requirements/)
 - Install on a real iPhone and validate cold launch in airplane mode and while signed out, the

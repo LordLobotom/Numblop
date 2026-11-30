@@ -22,6 +22,86 @@
   the site content is kept in step with; it is not itself served anywhere. Both public pages must
   return HTTP 200 before release.
 
+## iOS TestFlight through GitHub Actions
+
+The `Numblop iOS Build` workflow uses GitHub’s standard macOS runner and Xcode 26. Numblop’s
+repository is public, so standard runner compute is free. TestFlight is included with the active
+Apple Developer Program membership. A tester with an iPhone can install the beta through TestFlight.
+[GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage),
+[Apple TestFlight](https://developer.apple.com/testflight/)
+
+### Create the signing credentials from Windows
+
+1. Create the Numblop app record in App Store Connect for the existing explicit bundle ID
+   `cz.gutcloud.numblop` on team `Q2WWRT8A3M`. Choose a primary language and an internal SKU
+   such as `numblop-ios`. [Create the app record](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+2. Use an existing Apple Distribution `.p12` with its private key if you have one. To create a
+   new identity, use OpenSSL from a private folder outside the repository. Git for Windows ships
+   OpenSSL under `usr/bin`. Create an encrypted private key and a certificate signing request.
+
+   ```powershell
+   $numblopOpenSsl = 'C:\Program Files\Git\usr\bin\openssl.exe'
+   & $numblopOpenSsl req -new -newkey rsa:2048 -keyout numblop-distribution.key `
+     -out numblop-distribution.certSigningRequest -subj '/CN=Numblop iOS Distribution'
+   ```
+
+   In Apple Developer **Certificates**, create an **Apple Distribution** certificate and upload
+   `numblop-distribution.certSigningRequest`. Save the downloaded certificate in the same private
+   folder as `distribution.cer`. Convert it and export the identity. OpenSSL prompts for the
+   existing key password and a new `.p12` password.
+
+   ```powershell
+   & $numblopOpenSsl x509 -inform DER -in distribution.cer -out distribution.pem
+   & $numblopOpenSsl pkcs12 -export -inkey numblop-distribution.key -in distribution.pem `
+     -out ios_distribution.p12 -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+   ```
+
+   [Apple certificate overview](https://developer.apple.com/help/account/certificates/certificates-overview/),
+   [Apple code-signing certificate format](https://developer.apple.com/documentation/technotes/tn3161-inside-code-signing-certificates)
+3. In Apple Developer **Profiles**, create an **App Store Connect** distribution profile for
+   `cz.gutcloud.numblop`. Select the same Apple Distribution certificate and download the
+   `.mobileprovision` file. [Apple provisioning setup](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile)
+4. In App Store Connect, open **Users and Access → Integrations → App Store Connect API**. The
+   Account Holder requests API access if needed. Create a team key with the **Developer** role
+   for build uploads. Save the `.p8` file when Apple offers it and note its Key ID and the team
+   Issuer ID. [API key setup](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/),
+   [Build upload roles](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
+
+### Configure and run the upload
+
+In GitHub, add these repository secrets under **Settings → Secrets and variables → Actions**.
+
+| Secret | Value |
+| --- | --- |
+| `APPLE_TEAM_ID` | `Q2WWRT8A3M` |
+| `APPLE_CERTIFICATE_BASE64` | Base64 of `ios_distribution.p12` |
+| `APPLE_CERTIFICATE_PASSWORD` | The `.p12` export password |
+| `APPLE_PROVISIONING_PROFILE_BASE64` | Base64 of `ios.mobileprovision` |
+| `ASC_KEY_ID` | App Store Connect API Key ID |
+| `ASC_ISSUER_ID` | App Store Connect Issuer ID |
+| `ASC_PRIVATE_KEY` | Contents of the `.p8` file, including the first and last lines |
+
+On Windows, copy each Base64 value straight to the clipboard with PowerShell and paste it into
+its GitHub secret. For the `.p8` secret, copy the full file with `Get-Content -Raw` piped to
+`Set-Clipboard`. Keep the private files and password outside the repository.
+[Signing on a GitHub runner](https://docs.github.com/en/actions/how-tos/deploy/deploy-to-third-party-platforms/sign-xcode-applications)
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'ios_distribution.p12').Path)) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'ios.mobileprovision').Path)) | Set-Clipboard
+```
+
+In **Actions → Numblop iOS Build → Run workflow**, select **Sign and upload to TestFlight**.
+The job checks the provisioning profile, signs and verifies the exported IPA, and uploads it to
+App Store Connect. With the box clear, the workflow produces the existing unsigned build artifact.
+The signed beta targets iPhone and carries forward the iOS 15 deployment target. After Apple
+processes the build, complete any export compliance questions in TestFlight, then add the tester
+to a group. A tester outside the App Store Connect team uses an external group, and the first
+external build goes through Beta App Review. Ask the tester to check portrait layout, first launch
+in airplane mode, a practice session, and progress after relaunch.
+[Build processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/),
+[External TestFlight testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+
 ## App icons
 
 Every launcher and application icon derives from one source set:

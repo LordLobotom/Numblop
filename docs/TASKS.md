@@ -7,6 +7,10 @@ Status values: `TODO`, `WIP(@agent)`, `BLOCKED(reason)`, `DONE`.
 Everything below this section is kept as a historical ledger of what each track built and which
 files it owned. These release and M5 items remain open:
 
+- `D34 WIP` Sign and upload the offline iPhone beta through GitHub Actions. The unsigned build
+  has run on GitHub. Verify the signed IPA, App Store Connect processing, and installation on a
+  tester’s iPhone once the signing credentials are configured. Owns: iOS workflow, signing script,
+  and the iOS sections of the release docs.
 - `A11 DONE` Separate deterministic free-practice generator for 10/20/30/40/50 questions, balanced
   explicit tables, mastery-driven smart review, permanent completed-table eligibility, and core
   tests. Progression slot plans are unchanged. Owns: `scripts/core/`, `tests/core/`.
