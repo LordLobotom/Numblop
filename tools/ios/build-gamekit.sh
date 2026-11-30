@@ -8,7 +8,8 @@ readonly output="$root/ios/plugins/numblop_gamekit"
 # The 4.5 extension ABI is supported by the project's Godot 4.6.2 templates.
 readonly bindings_commit=e83fd0904c13356ed1d4c3d09f8bb9132bdc6b77
 
-curl -fsSL --retry 3 "https://codeload.github.com/godotengine/godot-cpp/tar.gz/$bindings_commit" +    -o "$work/godot-cpp.tar.gz"
+readonly bindings_url="https://codeload.github.com/godotengine/godot-cpp/tar.gz/$bindings_commit"
+curl -fsSL --retry 3 -o "$work/godot-cpp.tar.gz" "$bindings_url"
 mkdir -p "$bindings" "$output"
 tar -xzf "$work/godot-cpp.tar.gz" --strip-components=1 -C "$bindings"
 python3 -m venv "$work/venv"
