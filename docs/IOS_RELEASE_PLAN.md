@@ -1,12 +1,11 @@
 # Numblop iOS Release Plan
 
-**Status** Draft for owner review
+**Status** Game Center runtime implemented; iPhone validation pending
 
 Numblop can ship on the App Store with its existing local save. Apple offers iCloud for
 progress recovery and Game Center for features such as achievements and leaderboards.
-The proposed sequence is an offline TestFlight build, followed by optional iCloud sync
-and then Game Center achievements if desired. The first public release can include
-iCloud if it passes the two-device and privacy checks below.
+The release sequence starts with the local save and optional Game Center achievements on
+TestFlight. iCloud remains a subsequent change with its own two-device acceptance checks.
 [Apple Developer Program](https://developer.apple.com/programs/),
 [GameSave](https://developer.apple.com/documentation/gamesave),
 [Game Center overview](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-game-center)
@@ -19,7 +18,7 @@ iCloud if it passes the two-device and privacy checks below.
 | First signed TestFlight build | Use the GitHub-hosted macOS runner for the build and an invited tester’s physical iPhone for validation. Add the Apple Distribution identity, distribution profile, and App Store Connect API key to GitHub Actions secrets. See the [Windows setup and TestFlight workflow](RELEASES.md#ios-testflight-through-github-actions). |
 | iCloud testing | Enable **iCloud Documents** for the App ID and attach `iCloud.cz.gutcloud.numblop`. Use two Apple devices with the same test iCloud account and access to another test account for isolation checks. |
 | Store submission | Confirm whether to use Apple’s Kids Category and its age band, and whether to target iPad at launch. Confirm the support URL, App Review contact, release territories, and App Store Connect compliance answers, including trader status. |
-| Game Center, if selected | Enable the Game Center capability and create achievement IDs in App Store Connect. Derive the IDs from Numblop’s existing achievement catalog. |
+| Game Center TestFlight build | Use the distribution profile with the Game Center entitlement. In App Store Connect, enable Game Center for the iOS version and include the imported achievement drafts in testing. |
 
 The Team ID, bundle ID, container ID, and achievement IDs are configuration values and can be
 shared. The GitHub Actions upload uses a team App Store Connect API key. Keep the `.p8` file,
@@ -102,14 +101,22 @@ Use `--only numblop_first_steps` to provision a single draft before importing th
 [Game Center import instructions](RELEASES.md#game-center-achievement-drafts),
 [Apple’s achievement creation endpoint](https://developer.apple.com/documentation/appstoreconnectapi/post-v2-gamecenterachievements)
 
-For gameplay, expose optional Game Center access from Settings. Keep achievements unlockable
-locally and report progress after successful Game Center authentication. Verify that installed
-builds can load the provisioned IDs and report a locally awarded achievement. Submit the metadata
-for review when the integration is ready. Review Apple’s child and communication restrictions
-before adding leaderboards or other social features.
+Build with **Include optional Game Center achievements** in GitHub Actions for the Settings toggle
+to appear. Sharing starts off. After opt-in and Apple sign-in, the app reads its last committed save
+and sends a batch of achievement IDs and percentages. A trophy reaches 100% only when its local
+grant and coin reward are saved. Failed reports are retried, and the next sign-in catches up on
+offline play. The app pauses new reports during practice and on account changes. A new Apple account
+requires a fresh opt-in. The local save drives practice, trophies, and rewards.
+
+On a signed TestFlight build, play and earn **First Steps** while offline with Game Center off,
+then reconnect, enable Game Center, and sign into a test account. Check the achievement in Apple's
+Games app, verify that Numblop awarded the coins once, relaunch offline, then repeat with another
+Apple account to verify opt-in. Apple lets prerelease testers use its live Game Center service,
+so use dedicated test accounts. Submit the metadata for review once device validation is complete.
 [Numblop achievement catalog](../scripts/app/AppAchievementCatalog.gd),
 [Apple Game Center authentication](https://developer.apple.com/documentation/gamekit/authenticating-a-player),
-[App Store Connect achievement setup](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-achievements/)
+[Game Center testing](https://developer.apple.com/help/app-store-connect/configure-game-center/overview-of-testing-game-center/),
+[Enable Game Center for an app version](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-an-app-version-for-game-center/)
 
 ## Store review and privacy
 

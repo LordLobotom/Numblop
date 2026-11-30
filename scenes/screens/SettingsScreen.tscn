@@ -369,6 +369,24 @@ text = "SETTINGS_CLOUD"
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="GameCenterControls" type="VBoxContainer" parent="SafeArea/Content/SettingsPanel/Scroll/ScrollMargin/SettingsContent"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="GameCenterToggle" type="CheckButton" parent="SafeArea/Content/SettingsPanel/Scroll/ScrollMargin/SettingsContent/GameCenterControls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "SETTINGS_GAME_CENTER"
+
+[node name="GameCenterSignIn" type="Button" parent="SafeArea/Content/SettingsPanel/Scroll/ScrollMargin/SettingsContent/GameCenterControls"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "SETTINGS_CLOUD_SIGN_IN"
+
 [node name="ExitButton" type="Button" parent="SafeArea/Content/SettingsPanel/Scroll/ScrollMargin/SettingsContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 58)

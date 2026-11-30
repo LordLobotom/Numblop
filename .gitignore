@@ -5,6 +5,7 @@ build/
 # Anchored: only the Gradle build template at the repository root. An unanchored "android/"
 # also swallowed ui/branding/android/, so the launcher icons never reached the repository.
 /android/
+/ios/plugins/numblop_gamekit/
 artifacts/
 input/
 .tmp_*/

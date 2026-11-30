@@ -81,6 +81,10 @@ In GitHub, add these repository secrets under **Settings → Secrets and variabl
 | `ASC_ISSUER_ID` | App Store Connect Issuer ID |
 | `ASC_PRIVATE_KEY` | Contents of the `.p8` file, including the first and last lines |
 
+The workflow also accepts `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`,
+`IOS_PROVISIONING_PROFILE_BASE64`, `APP_STORE_CONNECT_KEY_ID`,
+`APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_API_KEY` as aliases.
+
 On Windows, copy each Base64 value straight to the clipboard with PowerShell and paste it into
 its GitHub secret. For the `.p8` secret, copy the full file with `Get-Content -Raw` piped to
 `Set-Clipboard`. Keep the private files and password outside the repository.
@@ -101,6 +105,23 @@ external build goes through Beta App Review. Ask the tester to check portrait la
 in airplane mode, a practice session, and progress after relaunch.
 [Build processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/),
 [External TestFlight testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+
+The iOS app version is `1.0`, matching the current App Store Connect draft. Update
+`IOS_MARKETING_VERSION` in the iOS workflow when preparing a later store version.
+
+To build the Game Center beta, also select **Include optional Game Center achievements**.
+For unsigned build validation on the integration branch, run:
+
+```powershell
+gh workflow run ios-build.yml --ref ios-integration -f game_center=true -f upload_testflight=false
+```
+
+For a signed Game Center build, verify that the profile in GitHub has
+`com.apple.developer.game-center` set to `true` and enable Game Center for the iOS app version.
+The workflow checks the embedded GameKit bridge and entitlement. Follow the
+[First Steps test](IOS_RELEASE_PLAN.md#3-add-game-center-achievements) on an iPhone before adding
+external testers, and publish the updated privacy policy before distribution.
+[Apple Game Center entitlement for manual signing](https://developer.apple.com/help/account/reference/capability-entitlement-updates)
 
 ### Game Center achievement drafts
 

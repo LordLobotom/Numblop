@@ -24,6 +24,9 @@ signal exit_requested
 @onready var cloud_item: VBoxContainer = %CloudItem
 @onready var cloud_button: IconToggle = %CloudButton
 @onready var cloud_caption: Label = %CloudCaption
+@onready var game_center_controls: VBoxContainer = %GameCenterControls
+@onready var game_center_toggle: CheckButton = %GameCenterToggle
+@onready var game_center_sign_in: Button = %GameCenterSignIn
 @onready var hint_label: Label = %HintLabel
 @onready var privacy_button: Button = %PrivacyButton
 @onready var exit_button: Button = %ExitButton
@@ -72,6 +75,9 @@ func _ready() -> void:
     PlayGames.availability_changed.connect(_on_play_games_availability_changed)
     PlayGames.sign_in_state_changed.connect(_on_play_games_sign_in_changed)
     PlayGames.cloud_sync_state_changed.connect(_on_cloud_sync_state_changed)
+    GameCenter.state_changed.connect(_refresh_game_center)
+    game_center_toggle.toggled.connect(_on_game_center_toggled)
+    game_center_sign_in.pressed.connect(GameCenter.sign_in)
     privacy_button.pressed.connect(_open_privacy_policy)
     exit_button.pressed.connect(show_exit_confirmation)
     cancel_exit_button.pressed.connect(_on_cancel_dialog)
@@ -120,6 +126,7 @@ func _sync_controls_from_settings() -> void:
     _refresh_language_selection()
     _refresh_toggle_accessibility()
     refresh_play_games()
+    _refresh_game_center()
 
 
 func _refresh_text() -> void:
@@ -132,6 +139,8 @@ func _refresh_text() -> void:
     sound_caption.text = tr("SETTINGS_SOUND")
     haptics_caption.text = tr("SETTINGS_HAPTICS")
     _refresh_cloud_presentation()
+    game_center_toggle.text = tr("SETTINGS_GAME_CENTER")
+    game_center_sign_in.text = tr("SETTINGS_CLOUD_SIGN_IN")
     _refresh_toggle_accessibility()
     privacy_button.text = tr("SETTINGS_PRIVACY")
     exit_button.text = tr("SETTINGS_EXIT")
@@ -298,6 +307,17 @@ func _on_cloud_toggled(enabled: bool) -> void:
     # setting itself -- otherwise the two could disagree about whether the SDK may start.
     PlayGames.set_enabled(enabled)
     _refresh_cloud_presentation()
+
+
+func _refresh_game_center() -> void:
+    game_center_controls.visible = GameCenter.available()
+    game_center_toggle.set_pressed_no_signal(GameCenter.enabled())
+    game_center_sign_in.visible = GameCenter.enabled() and not GameCenter.signed_in()
+
+
+func _on_game_center_toggled(enabled: bool) -> void:
+    GameCenter.set_enabled(enabled)
+    _refresh_game_center()
 
 
 func _on_haptics_toggled(enabled: bool) -> void:

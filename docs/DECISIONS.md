@@ -1,5 +1,14 @@
 # Numblop Decision Log
 
+## 2026-11-30 — Opt-in Game Center achievements on iPhone
+
+Numblop awards achievements and their coins using its local save. On iOS, a first-party
+GameKit bridge mirrors saved achievements to the player’s Game Center account after an
+explicit opt-in in Settings. The bridge sends identifiers and completion percentages.
+The app keeps its player-account fingerprint on the device and pauses reporting when the
+Game Center account changes. Apple’s iCloud GameSave service will have a separate preference
+and account check for full-profile backup and restore. Android continues to use Play Games.
+
 ## 2026-09-08 — Hungarian joins the complete offline language catalog
 
 - Hungarian (`hu`) is the twenty-first interface language and uses the supplied Hungarian flag.

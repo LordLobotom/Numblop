@@ -27,6 +27,7 @@ SaveManager="*res://scripts/autoload/SaveManager.gd"
 AppState="*res://scripts/autoload/AppState.gd"
 GodotPlayGameServices="*uid://dy0lmup53m18t"
 PlayGames="*res://scripts/autoload/PlayGames.gd"
+GameCenter="*res://scripts/autoload/GameCenter.gd"
 
 [display]
 

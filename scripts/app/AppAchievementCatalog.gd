@@ -25,3 +25,21 @@ static func evaluate(
 
 static func reward_coins(achievement_id: String) -> int:
     return AchievementCatalog.reward_coins(achievement_id)
+
+
+static func statistics(
+    progress: LocalProgress, streak: LocalStreak, cosmetics: LocalCosmetics
+) -> Dictionary:
+    var owned: Dictionary = {}
+    for category in CosmeticCatalog.CATEGORIES:
+        var count := 0
+        for item in CosmeticCatalog.items(category):
+            if int(item["price"]) > 0 and cosmetics.owns_item(category, String(item["id"])):
+                count += 1
+        owned[category] = count
+    return {
+        "completed_sessions": progress.completed_sessions,
+        "best_streak": streak.best_count(),
+        "experience": progress.experience,
+        "owned_cosmetics": owned,
+    }

@@ -36,6 +36,13 @@ if [[ "$profile_team" != "$APPLE_TEAM_ID" || "$profile_app" != "$profile_prefix.
     echo "Use an App Store Connect provisioning profile for $IOS_BUNDLE_ID on the configured Apple team." >&2
     exit 1
 fi
+if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
+    game_center=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.game-center' "$profile_plist" 2>/dev/null || true)
+    if [[ "$game_center" != true ]]; then
+        echo "Enable Game Center for $IOS_BUNDLE_ID and regenerate the App Store Connect provisioning profile." >&2
+        exit 1
+    fi
+fi
 
 security create-keychain -p "$keychain_password" "$keychain"
 security set-keychain-settings -lut 3600 "$keychain"
@@ -77,10 +84,19 @@ xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
 readonly ipa="$export_dir/Numblop.ipa"
 ditto -x -k "$ipa" "$signing_dir/ipa"
 codesign --verify --deep --strict "$extracted_app"
+if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
+    codesign -d --entitlements "$signing_dir/app-entitlements.plist" "$extracted_app"
+    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$signing_dir/app-entitlements.plist")" = true
+    bridge="$extracted_app/Frameworks/NumblopGameKit.framework/NumblopGameKit"
+    test -f "$bridge"
+    xcrun lipo -verify_arch arm64 "$bridge"
+    xcrun otool -L "$bridge" | grep 'GameKit.framework/'
+fi
 actual_bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$extracted_app/Info.plist")
 actual_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$extracted_app/Info.plist")
-if [[ "$actual_bundle" != "$IOS_BUNDLE_ID" || "$actual_build" != "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ]]; then
-    echo "Unexpected bundle ID or build number in the signed IPA." >&2
+actual_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$extracted_app/Info.plist")
+if [[ "$actual_bundle" != "$IOS_BUNDLE_ID" || "$actual_build" != "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" || "$actual_version" != "$IOS_MARKETING_VERSION" ]]; then
+    echo "Unexpected bundle ID, version, or build number in the signed IPA." >&2
     exit 1
 fi
 
