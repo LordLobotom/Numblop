@@ -23,14 +23,14 @@ if /usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$plist" >/dev/null 2>&1
     exit 1
 fi
 
-xcrun lipo -verify_arch arm64 "$app/Numblop"
+xcrun lipo "$app/Numblop" -verify_arch arm64
 test -s "$app/Numblop.pck"
 plutil -lint "$app/PrivacyInfo.xcprivacy"
 
 readonly bridge_dir="$app/Frameworks/NumblopGameKit.framework"
 if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
     bridge="$bridge_dir/NumblopGameKit"
-    xcrun lipo -verify_arch arm64 "$bridge"
+    xcrun lipo "$bridge" -verify_arch arm64
     xcrun nm -gU "$bridge" | grep -E ' _numblop_gamekit_init$'
     xcrun otool -L "$bridge" | grep '/GameKit.framework/GameKit'
 elif [[ -e "$bridge_dir" ]]; then

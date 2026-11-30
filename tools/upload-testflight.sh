@@ -55,7 +55,7 @@ security unlock-keychain -p "$keychain_password" "$keychain"
 security import "$certificate" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" \
     -k "$keychain" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
-if ! security find-identity -v -p codesigning "$keychain" | grep 'Apple Distribution'; then
+if ! security find-identity -v -p codesigning "$keychain" | grep 'Apple Distribution' >/dev/null; then
     echo "The .p12 must contain a valid Apple Distribution certificate and its private key." >&2
     exit 1
 fi
