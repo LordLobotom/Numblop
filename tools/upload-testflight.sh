@@ -95,7 +95,7 @@ ditto -x -k "$ipa" "$signing_dir/ipa"
 codesign --verify --deep --strict "$extracted_app"
 bash "$script_dir/ios/verify-app.sh" "$extracted_app"
 if [[ "${IOS_ICLOUD:-false}" == true ]]; then
-    codesign -d --entitlements - "$extracted_app" > "$signing_dir/cloud-entitlements.plist"
+    codesign -d --entitlements - --xml "$extracted_app" > "$signing_dir/cloud-entitlements.plist"
     python3 - "$signing_dir/cloud-entitlements.plist" <<'PY'
 import plistlib, sys
 with open(sys.argv[1], "rb") as file:
@@ -106,7 +106,7 @@ assert "CloudDocuments" in entitlements["com.apple.developer.icloud-services"]
 PY
 fi
 if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
-    codesign -d --entitlements - "$extracted_app" > "$signing_dir/app-entitlements.plist"
+    codesign -d --entitlements - --xml "$extracted_app" > "$signing_dir/app-entitlements.plist"
     test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$signing_dir/app-entitlements.plist")" = true
 fi
 
