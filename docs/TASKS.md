@@ -2,6 +2,10 @@
 
 Status values: `TODO`, `WIP(@agent)`, `BLOCKED(reason)`, `DONE`.
 
+- `D36 DONE` Prepared ten English 1179 × 2556 screenshots and two 886 × 1920 iPhone
+  app previews in `store/app-store/iphone-6.1/en/`. The gameplay preview runs for 21 seconds
+  and the map walkthrough runs for 19.5 seconds.
+
 ## Open work
 
 Everything below this section is kept as a historical ledger of what each track built and which
