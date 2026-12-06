@@ -34,8 +34,8 @@ distribution key, and password in the CI secret store and the owner’s secure s
 - The GitHub Actions workflow generates an iPhone TestFlight preset and exports with Godot 4.6.2
   and matching templates. It uses the project’s portrait orientation, the existing store icon,
   and the workflow run and attempt numbers for the iOS build number. Xcode on the runner archives
-  and signs the app for upload. Apple currently requires Xcode 26 or later with the iOS 26 SDK or
-  later for uploads. The beta’s iOS 15 deployment target carries forward the unsigned build’s
+  and signs the app for upload. The workflow uses Xcode 27 to meet Apple’s April 2027 requirement
+  for the iOS 27 SDK or later. The beta’s iOS 15 deployment target carries forward the unsigned build’s
   setting and needs physical-device validation.
   [iOS workflow](../.github/workflows/ios-build.yml),
   [Godot 4.6 iOS export](https://docs.godotengine.org/en/4.6/tutorials/export/exporting_for_ios.html),

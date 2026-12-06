@@ -17,6 +17,7 @@ check_plist_value CFBundleIdentifier "${IOS_BUNDLE_ID:?}"
 check_plist_value CFBundleVersion "${IOS_BUILD_NUMBER:?}"
 check_plist_value CFBundleShortVersionString "${IOS_MARKETING_VERSION:?}"
 check_plist_value MinimumOSVersion "${IOS_MIN_VERSION:-15.0}"
+check_plist_value DTSDKName "iphoneos$(xcrun --sdk iphoneos --show-sdk-version)"
 check_plist_value UIDeviceFamily:0 1
 if /usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:1' "$plist" >/dev/null 2>&1; then
     echo "Expected an iPhone-only device family in Numblop.app." >&2

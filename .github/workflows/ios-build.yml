@@ -12,12 +12,6 @@ on:
         description: Include optional Game Center achievements
         type: boolean
         default: false
-      runner:
-        description: Hosted Mac
-        type: choice
-        options:
-          - macos-26
-          - macos-15-intel
       icloud:
         description: Include optional iCloud progress sync (iOS 26+)
         type: boolean
@@ -32,7 +26,7 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: ${{ inputs.runner || 'macos-26' }}
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:
@@ -79,14 +73,13 @@ jobs:
           lfs: true
           persist-credentials: false
 
-      - name: Select Xcode 26
+      - name: Verify iOS 27 SDK
         run: |
-          sudo xcode-select --switch /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
           echo "iPhoneOS SDK $sdk"
-          if [[ "${sdk%%.*}" -lt 26 ]]; then
-            echo "::error::The workflow requires the iOS 26 SDK or newer."
+          if [[ "${sdk%%.*}" -lt 27 ]]; then
+            echo "::error::The workflow requires the iOS 27 SDK or newer."
             exit 1
           fi
 

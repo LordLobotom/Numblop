@@ -24,8 +24,9 @@
 
 ## iOS TestFlight through GitHub Actions
 
-The `Numblop iOS Build` workflow uses GitHub’s standard `macos-26` runner and Xcode 26.3 for both
-the offline and Game Center variants. Numblop’s
+The `Numblop iOS Build` workflow uses the default Xcode on GitHub’s `xcode-27` runner for all iOS
+variants. It requires the iOS 27 SDK or later and checks the SDK recorded in the packaged app.
+The minimum supported iOS version is 15.0. Numblop’s
 repository is public, so standard runner compute is free. TestFlight is included with the active
 Apple Developer Program membership. A tester with an iPhone can install the beta through TestFlight.
 [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage),

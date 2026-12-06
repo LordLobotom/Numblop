@@ -444,5 +444,8 @@ Phase P0 only. Everything from P1 onwards waits on `D18` and a decision entry; s
   17.1. The upload workflow checks the arm64 deployment target against the packaged framework
   plist before upload. App Store Connect validation awaits the next signed build.
 
+- Updated the iOS release workflow for the iOS 27 SDK after the ITMS-90725 warning on build 18.1.
+  Signed artifact verification is pending the next manually dispatched build.
+
 Claim the lowest-numbered unblocked task in your track. Only the stated owner changes the task's
 owned files; coordinate contract changes through the owning track.
