@@ -60,6 +60,17 @@ If documents conflict, use the highest applicable source and record the resoluti
   come from environment variables or an encrypted password file kept outside the repository,
   never from repository files.
 
+## Next iOS TestFlight build
+
+- For the next production-signed build after 1.0 (18.1), use the `Numblop iOS Build` workflow
+  on the latest `main`. Build 18.1 used the iOS 26.2 SDK and received Apple warning ITMS-90725.
+  The updated workflow uses Xcode 27, requires the iOS 27 SDK or later, and targets iOS 15.
+- When a TestFlight upload is requested, enable all three workflow inputs: `game_center=true`,
+  `icloud=true`, and `upload_testflight=true`. These options default to false.
+- The first signed build with the new SDK is still pending. After that run, record the build
+  number, verified SDK, signed Game Center and iCloud entitlements, and Apple’s upload result
+  in `docs/TASKS.md`, then update this note.
+
 ## Engineering rules
 
 - Typed GDScript, four-space indentation, `snake_case` members, `PascalCase` classes.
