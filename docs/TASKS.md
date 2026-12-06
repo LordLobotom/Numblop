@@ -2,15 +2,31 @@
 
 Status values: `TODO`, `WIP(@agent)`, `BLOCKED(reason)`, `DONE`.
 
+- `D36 DONE` Prepared ten English 1179 × 2556 screenshots and two 886 × 1920 iPhone
+  app previews in `store/app-store/iphone-6.1/en/`. The gameplay preview runs for 21 seconds
+  and the map walkthrough runs for 19.5 seconds.
+
 ## Open work
 
 Everything below this section is kept as a historical ledger of what each track built and which
 files it owned. These release and M5 items remain open:
 
 - `D34 WIP` Sign and upload the offline iPhone beta through GitHub Actions. The unsigned build
-  has run on GitHub. Verify the signed IPA, App Store Connect processing, and installation on a
-  tester’s iPhone once the signing credentials are configured. Owns: iOS workflow, signing script,
-  and the iOS sections of the release docs.
+  has run on GitHub. The workflow can verify signing independently of TestFlight upload and checks
+  app metadata, the Godot pack, and the privacy manifest. Verify the signed IPA, App Store Connect
+  processing, and installation on a tester’s iPhone. Owns: iOS workflow, signing script, and the iOS
+  sections of the release docs.
+- `D35 DONE` Synchronize Game Center achievement drafts from the Numblop catalog on Windows.
+  App Store Connect confirmed 27 drafts, 567 localizations, and 567 processed badges. Owns:
+  achievement export, standalone App Store Connect importer, and release instructions.
+- `C29 WIP` Mirror committed iOS achievement progress to Game Center on opt-in. The bridge,
+  Settings, GitHub Actions build option, and Windows regression tests are in place. The build profile
+  includes the OS binding required by godot-cpp. Verify the signed framework, opt-in, offline
+  backfill, and account changes on an iPhone before release.
+  Owns: Game Center runtime, iOS bridge and export, Settings, and state tests.
+- `C30 TODO` Add opt-in GameSave backup and restore under the existing iCloud container. Verify
+  reinstall restore, offline merges, account switching, and local reset on two Apple devices.
+  Owns: Apple cloud transport, local merge coordination, Settings, and state tests.
 - `A11 DONE` Separate deterministic free-practice generator for 10/20/30/40/50 questions, balanced
   explicit tables, mastery-driven smart review, permanent completed-table eligibility, and core
   tests. Progression slot plans are unchanged. Owns: `scripts/core/`, `tests/core/`.
@@ -421,6 +437,12 @@ Phase P0 only. Everything from P1 onwards waits on `D18` and a decision entry; s
 - Compliance gate: the bilingual privacy policy and exact Console worksheet are updated; applying
   the Data safety, Families/target-audience, and content-rating answers remains `D23` and must happen
   before any networking build reaches a track.
+
+- iOS iCloud progress sync implemented behind the export option. Signed provisioning and
+  two-device restore, conflict and account-switch validation remain open.
+- Fixed the iOS bridge metadata mismatch reported by App Store Connect as 90208 for build
+  17.1. The upload workflow checks the arm64 deployment target against the packaged framework
+  plist before upload. App Store Connect validation awaits the next signed build.
 
 Claim the lowest-numbered unblocked task in your track. Only the stated owner changes the task's
 owned files; coordinate contract changes through the owning track.

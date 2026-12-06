@@ -24,7 +24,8 @@
 
 ## iOS TestFlight through GitHub Actions
 
-The `Numblop iOS Build` workflow uses GitHub’s standard macOS runner and Xcode 26. Numblop’s
+The `Numblop iOS Build` workflow uses GitHub’s standard `macos-26` runner and Xcode 26.3 for both
+the offline and Game Center variants. Numblop’s
 repository is public, so standard runner compute is free. TestFlight is included with the active
 Apple Developer Program membership. A tester with an iPhone can install the beta through TestFlight.
 [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage),
@@ -81,6 +82,10 @@ In GitHub, add these repository secrets under **Settings → Secrets and variabl
 | `ASC_ISSUER_ID` | App Store Connect Issuer ID |
 | `ASC_PRIVATE_KEY` | Contents of the `.p8` file, including the first and last lines |
 
+The workflow also accepts `IOS_CERTIFICATE_BASE64`, `IOS_CERTIFICATE_PASSWORD`,
+`IOS_PROVISIONING_PROFILE_BASE64`, `APP_STORE_CONNECT_KEY_ID`,
+`APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_API_KEY` as aliases.
+
 On Windows, copy each Base64 value straight to the clipboard with PowerShell and paste it into
 its GitHub secret. For the `.p8` secret, copy the full file with `Get-Content -Raw` piped to
 `Set-Clipboard`. Keep the private files and password outside the repository.
@@ -92,8 +97,12 @@ its GitHub secret. For the `.p8` secret, copy the full file with `Get-Content -R
 ```
 
 In **Actions → Numblop iOS Build → Run workflow**, select **Sign and upload to TestFlight**.
-The job checks the provisioning profile, signs and verifies the exported IPA, and uploads it to
-App Store Connect. With the box clear, the workflow produces the existing unsigned build artifact.
+The job checks for the signing and upload secrets before building, checks the provisioning profile,
+signs and verifies the exported IPA, and uploads it to App Store Connect. Leave both signing
+options clear to produce the unsigned IPA artifact, or select **Sign and verify an IPA without
+uploading to TestFlight** to check the real signing credentials and IPA on the runner. Signing
+verification uses the Apple team, certificate, password, and profile secrets. It keeps the signed
+IPA on the runner. If both signing options are selected, the workflow uploads to TestFlight.
 The signed beta targets iPhone and carries forward the iOS 15 deployment target. After Apple
 processes the build, complete any export compliance questions in TestFlight, then add the tester
 to a group. A tester outside the App Store Connect team uses an external group, and the first
@@ -101,6 +110,75 @@ external build goes through Beta App Review. Ask the tester to check portrait la
 in airplane mode, a practice session, and progress after relaunch.
 [Build processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/),
 [External TestFlight testing](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
+
+The iOS app version is `1.0`, matching the current App Store Connect draft. Update
+`IOS_MARKETING_VERSION` in the iOS workflow when preparing a later store version.
+
+To build the Game Center beta, also select **Include optional Game Center achievements**.
+For unsigned build validation on the integration branch, run:
+
+```powershell
+gh workflow run ios-build.yml --ref ios-integration -f game_center=true -f upload_testflight=false
+```
+
+To verify signing without uploading, run:
+
+```powershell
+gh workflow run ios-build.yml --ref ios-integration -f game_center=true -f verify_signing=true
+```
+
+For a signed Game Center build, verify that the profile in GitHub has
+`com.apple.developer.game-center` set to `true` and enable Game Center for the iOS app version.
+The workflow checks the embedded GameKit bridge and entitlement. Follow the
+[First Steps test](IOS_RELEASE_PLAN.md#3-add-game-center-achievements) on an iPhone before adding
+external testers, and publish the updated privacy policy before distribution.
+[Apple Game Center entitlement for manual signing](https://developer.apple.com/help/account/reference/capability-entitlement-updates)
+
+### Game Center achievement drafts
+
+Run this tool separately from the iOS build. The PowerShell exporter reads the Godot achievement
+catalog and all 21 translation columns to generate `artifacts/game-center-achievements.json`.
+It only runs Godot headlessly to read the catalog. The Python importer works directly from that
+JSON and the original badge files and requires only Python when the catalog is already exported.
+Apple limits localized display names to 30 characters. The Game Center title overrides cover
+the French body and belly collections and the Spanish belly collection.
+
+From the repository root in PowerShell, use Python 3.11 or later.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/export-game-center-achievements.ps1
+python -m venv build/game-center-venv
+$numblopPython = 'build/game-center-venv/Scripts/python.exe'
+& $numblopPython -m pip install -r tools/game-center-requirements.txt
+
+$env:ASC_API_KEY_PATH = 'C:\path\outside\the\repository\AuthKey_YOUR_KEY_ID.p8'
+$env:ASC_KEY_ID = 'YOUR_KEY_ID'
+$env:ASC_ISSUER_ID = 'YOUR_ISSUER_ID'
+
+& $numblopPython -B tools/sync-game-center-achievements.py --dry-run
+& $numblopPython -B tools/sync-game-center-achievements.py --apply --only numblop_first_steps
+& $numblopPython -B tools/sync-game-center-achievements.py --apply
+& $numblopPython -B tools/sync-game-center-achievements.py --dry-run
+```
+
+The importer finds `cz.gutcloud.numblop` by bundle ID, signs ES256 requests using the external
+`.p8`, and validates the projected achievement and point totals before writing. Its default is a
+read-only comparison. `--apply` creates missing achievements, updates editable metadata, and may
+open a new draft for a live achievement whose localization needs an update. Apple permanently
+assigns achievement IDs and locks points after release. The tool keeps archived or in-review
+achievements, existing extra locales, and matching badge uploads. It replaces changed or failed
+images only in editable drafts. In a new reservation, it uploads an sRGB 1024 × 1024 PNG at 72 DPI
+in the ranges supplied by Apple, then commits the upload for processing.
+
+Use `--jobs 1` to apply one achievement at a time if the API is throttling concurrent requests.
+Rerun the tool after a timeout or when Apple is still processing assets. After writes, use a
+dry run to check for pending work. A 401 warrants checking the key, key ID, and issuer. A 403
+warrants checking whether the team API key can manage Game Center. Review submission stays in
+App Store Connect, and the tool has no operation that deletes an achievement.
+[App Store Connect authentication](https://developer.apple.com/documentation/appstoreconnectapi/generating-tokens-for-api-requests),
+[Manage achievements](https://developer.apple.com/help/app-store-connect/configure-game-center/manage-achievements/),
+[Apple image specifications](https://developer.apple.com/help/app-store-connect/reference/game-center/achievements/),
+[Asset upload protocol](https://developer.apple.com/documentation/appstoreconnectapi/uploading-assets-to-app-store-connect)
 
 ## App icons
 

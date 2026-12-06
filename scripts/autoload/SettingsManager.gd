@@ -39,6 +39,8 @@ var practice_question_count := DEFAULT_PRACTICE_QUESTION_COUNT
 ## It lives here in device settings rather than in the progress file because it records a choice
 ## about this device, so resetting a child's profile must not silently change it.
 var play_games_enabled := true
+var game_center_enabled := false
+var game_center_player_hash := ""
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func load_settings(path: String = SETTINGS_PATH) -> void:
     haptics_enabled = true
     practice_question_count = DEFAULT_PRACTICE_QUESTION_COUNT
     play_games_enabled = true
+    game_center_enabled = false
+    game_center_player_hash = ""
     var config := ConfigFile.new()
     if config.load(path) == OK:
         var saved := str(config.get_value("language", "locale", SYSTEM_LOCALE))
@@ -82,6 +86,8 @@ func load_settings(path: String = SETTINGS_PATH) -> void:
             if LearningRules.is_free_practice_length(candidate):
                 practice_question_count = candidate
         play_games_enabled = bool(config.get_value("play_games", "enabled", true))
+        game_center_enabled = bool(config.get_value("game_center", "enabled", false))
+        game_center_player_hash = str(config.get_value("game_center", "player_hash", ""))
 
 
 func set_locale_preference(locale: String, path: String = SETTINGS_PATH) -> Error:
@@ -149,6 +155,18 @@ func set_play_games_enabled(enabled: bool, path: String = SETTINGS_PATH) -> Erro
     return _save_settings(path)
 
 
+func set_game_center(enabled: bool, player_hash: String, path: String = SETTINGS_PATH) -> Error:
+    var previous_enabled := game_center_enabled
+    var previous_hash := game_center_player_hash
+    game_center_enabled = enabled
+    game_center_player_hash = player_hash
+    var result := _save_settings(path)
+    if result != OK:
+        game_center_enabled = previous_enabled
+        game_center_player_hash = previous_hash
+    return result
+
+
 ## Buzzes one of the named patterns, unless the child turned vibration off.
 ##
 ## `Input.vibrate_handheld` is a no-op away from a handheld device, so Windows and Web need no
@@ -202,4 +220,6 @@ func _save_settings(path: String) -> Error:
     config.set_value("haptics", "enabled", haptics_enabled)
     config.set_value("practice", "question_count", practice_question_count)
     config.set_value("play_games", "enabled", play_games_enabled)
+    config.set_value("game_center", "enabled", game_center_enabled)
+    config.set_value("game_center", "player_hash", game_center_player_hash)
     return config.save(path)

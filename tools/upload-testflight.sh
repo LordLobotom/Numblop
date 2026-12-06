@@ -2,9 +2,14 @@
 set -euo pipefail
 
 readonly project_path="${1:?Pass the exported Numblop Xcode project path}"
+readonly upload_testflight="${IOS_UPLOAD_TESTFLIGHT:-true}"
+readonly script_dir="$(cd "$(dirname "$0")" && pwd)"
 
-for name in APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD \
-    APPLE_PROVISIONING_PROFILE_BASE64 ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+signing_variables=(APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64)
+if [[ "$upload_testflight" == true ]]; then
+    signing_variables+=(ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY)
+fi
+for name in "${signing_variables[@]}"; do
     if [[ -z "${!name:-}" ]]; then
         echo "Missing GitHub Actions secret $name." >&2
         exit 1
@@ -36,6 +41,13 @@ if [[ "$profile_team" != "$APPLE_TEAM_ID" || "$profile_app" != "$profile_prefix.
     echo "Use an App Store Connect provisioning profile for $IOS_BUNDLE_ID on the configured Apple team." >&2
     exit 1
 fi
+if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
+    game_center=$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.game-center' "$profile_plist" 2>/dev/null || true)
+    if [[ "$game_center" != true ]]; then
+        echo "Enable Game Center for $IOS_BUNDLE_ID and regenerate the App Store Connect provisioning profile." >&2
+        exit 1
+    fi
+fi
 
 security create-keychain -p "$keychain_password" "$keychain"
 security set-keychain-settings -lut 3600 "$keychain"
@@ -43,6 +55,10 @@ security unlock-keychain -p "$keychain_password" "$keychain"
 security import "$certificate" -f pkcs12 -P "$APPLE_CERTIFICATE_PASSWORD" \
     -k "$keychain" -T /usr/bin/codesign
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
+if ! security find-identity -v -p codesigning "$keychain" | grep 'Apple Distribution' >/dev/null; then
+    echo "The .p12 must contain a valid Apple Distribution certificate and its private key." >&2
+    exit 1
+fi
 security list-keychains -d user -s "$keychain"
 
 readonly profile_dir="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
@@ -77,13 +93,27 @@ xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
 readonly ipa="$export_dir/Numblop.ipa"
 ditto -x -k "$ipa" "$signing_dir/ipa"
 codesign --verify --deep --strict "$extracted_app"
-actual_bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$extracted_app/Info.plist")
-actual_build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$extracted_app/Info.plist")
-if [[ "$actual_bundle" != "$IOS_BUNDLE_ID" || "$actual_build" != "$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" ]]; then
-    echo "Unexpected bundle ID or build number in the signed IPA." >&2
-    exit 1
+bash "$script_dir/ios/verify-app.sh" "$extracted_app"
+if [[ "${IOS_ICLOUD:-false}" == true ]]; then
+    codesign -d --entitlements - --xml "$extracted_app" > "$signing_dir/cloud-entitlements.plist"
+    python3 - "$signing_dir/cloud-entitlements.plist" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], "rb") as file:
+    entitlements = plistlib.load(file)
+for key in ("icloud-container-identifiers", "ubiquity-container-identifiers"):
+    assert "iCloud.cz.gutcloud.numblop" in entitlements["com.apple.developer." + key]
+assert "CloudDocuments" in entitlements["com.apple.developer.icloud-services"]
+PY
+fi
+if [[ "${IOS_GAME_CENTER:-false}" == true ]]; then
+    codesign -d --entitlements - --xml "$extracted_app" > "$signing_dir/app-entitlements.plist"
+    test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.developer.game-center' "$signing_dir/app-entitlements.plist")" = true
 fi
 
-printf '%s\n' "$ASC_PRIVATE_KEY" > "$signing_dir/AuthKey_$ASC_KEY_ID.p8"
-API_PRIVATE_KEYS_DIR="$signing_dir" xcrun altool --upload-app --type ios -f "$ipa" \
-    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+if [[ "$upload_testflight" == true ]]; then
+    printf '%s\n' "$ASC_PRIVATE_KEY" > "$signing_dir/AuthKey_$ASC_KEY_ID.p8"
+    API_PRIVATE_KEYS_DIR="$signing_dir" xcrun altool --upload-app --type ios -f "$ipa" \
+        --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+else
+    echo "Signed IPA verified."
+fi

@@ -7,6 +7,13 @@ one to correct first.
 
 Current save version: **13**.
 
+## Apple cloud copy
+
+An opted-in iCloud build writes a versioned `progress.json` in the Apple GameSave directory.
+The payload excludes nickname, profile ID, Google sync records and device preferences.
+The device retains its local save during offline play. Restores and conflict merges use the
+atomic write and pre-merge backup before publishing the result to iCloud.
+
 ## Two files, two purposes
 
 | File | Owner | Format | Contains |

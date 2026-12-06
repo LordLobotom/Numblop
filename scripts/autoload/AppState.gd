@@ -336,27 +336,7 @@ func consume_achievement_unlocks() -> Array[Dictionary]:
 
 
 func _achievement_statistics() -> Dictionary:
-    return {
-        "completed_sessions": progress.completed_sessions,
-        # A streak counts the moment it is reached; it does not have to be ended by a mistake.
-        "best_streak": streak.best_count(),
-        # One experience point per correct answer, so this is the lifetime correct-answer count.
-        "experience": progress.experience,
-        "owned_cosmetics": _owned_paid_cosmetics(),
-    }
-
-
-## Purchased item count per cosmetic category. Free default items are never counted, so a fresh
-## profile starts every collection at zero.
-func _owned_paid_cosmetics() -> Dictionary:
-    var owned: Dictionary = {}
-    for category in CosmeticCatalog.CATEGORIES:
-        var count := 0
-        for item in CosmeticCatalog.items(category):
-            if int(item["price"]) > 0 and cosmetics.owns_item(category, String(item["id"])):
-                count += 1
-        owned[category] = count
-    return owned
+    return AppAchievementCatalog.statistics(progress, streak, cosmetics)
 
 
 func cosmetics_state() -> Dictionary:
@@ -507,6 +487,7 @@ func _fact_mastery_status(mastery: int) -> StringName:
 
 
 func reset_local_profile() -> void:
+    EventBus.local_profile_reset.emit()
     abandon_session()
     profile = LearningProfile.new()
     progress = LocalProgress.new()

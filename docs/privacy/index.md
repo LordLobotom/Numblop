@@ -45,6 +45,24 @@ provide, secure, troubleshoot, and improve Play Games. Google handles that infor
 [Play Games privacy settings](https://support.google.com/googleplay/answer/3129346). Numblop does
 not sell this data or use it for ads.
 
+### Apple Game Center
+
+On iPhone, players can choose to share their Numblop achievement progress with Apple Game Center
+in Settings. Sharing is off by default. If a player enables it and signs in, Numblop reports
+achievement identifiers and completion percentages to the player's Game Center account. Numblop
+stores a fingerprint of the Game Center player identifier on the device to detect account changes.
+Apple manages the account, its privacy controls, and the visibility of Game Center achievements
+under [Apple's Game Center privacy notice](https://www.apple.com/legal/privacy/data/en/game-center/).
+Game Center receives neither the nickname nor the practice save. Turning off sharing stops future
+reports from Numblop. Apple manages any previously reported progress in Game Center.
+
+### iCloud backup
+
+On supported iPhones, enabling Backup in Settings lets Apple store practice progress, rewards,
+cosmetics, streaks and tutorial progress in the player's iCloud account for recovery on another
+iPhone. The nickname stays on the device. Disabling backup or resetting local progress stops sync
+and leaves the existing copy in iCloud. Apple manages that copy through iCloud storage settings.
+
 ### Retention and deletion
 
 Local data remains until the app data is cleared or Numblop is uninstalled, subject to Android's
@@ -99,6 +117,23 @@ poskytování, zabezpečení, řešení problémů a zlepšování služby. Goog
 [zásad ochrany soukromí Google](https://policies.google.com/privacy) a
 [nastavení soukromí profilu Hry Google Play](https://support.google.com/googleplay/answer/3129346).
 Numblop tyto údaje neprodává ani je nepoužívá pro reklamu.
+
+### Apple Game Center
+
+Na iPhonu si hráč může v Nastavení zvolit sdílení postupu v úspěších Numblopu se službou Apple Game
+Center. Sdílení je ve výchozím nastavení vypnuté. Pokud ho hráč zapne a přihlásí se, Numblop odešle
+identifikátory úspěchů a procenta jejich splnění do jeho účtu Game Center. Numblop ukládá v zařízení
+otisk identifikátoru hráče Game Center, aby rozpoznal změnu účtu. Účet, nastavení soukromí a
+viditelnost úspěchů spravuje Apple podle [informací o soukromí v Game Center](https://www.apple.com/legal/privacy/data/cs/game-center/).
+Game Center nepřijímá přezdívku ani uloženou pozici. Vypnutím sdílení se zastaví další
+odesílání z Numblopu. Dříve odeslaný postup v Game Center spravuje Apple.
+
+### Záloha na iCloudu
+
+Po zapnutí zálohy v nastavení podporovaného iPhonu ukládá Apple postup v procvičování, odměny,
+vzhled, série a postup v návodu na hráčův iCloud. Hráč si je může obnovit na jiném iPhonu.
+Přezdívka zůstává v zařízení. Vypnutí zálohy nebo místní reset zastaví synchronizaci.
+Uloženou kopii lze spravovat v nastavení úložiště iCloudu.
 
 ### Uchování a vymazání
 
